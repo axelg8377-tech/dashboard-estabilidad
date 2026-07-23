@@ -405,6 +405,32 @@ input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:tran
 .splash-lema{font-size:21px;line-height:1.5;color:var(--text);font-weight:500;letter-spacing:.2px}
 .splash-hint{font-size:10.5px;text-transform:uppercase;letter-spacing:1.8px;color:var(--muted-2)}
 
+/* ============ onboarding (una vez, primera apertura) ============ */
+.onboard{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;
+  padding:40px 26px calc(40px + env(safe-area-inset-bottom));overflow-y:auto;
+  background:radial-gradient(120% 80% at 50% 28%,#171126,#08070d 84%);opacity:0;transition:opacity .55s var(--ease)}
+.onboard.show{opacity:1}
+.onboard-in{display:flex;flex-direction:column;align-items:center;gap:26px;max-width:420px;width:100%;text-align:center;
+  transform:translateY(14px);transition:transform .6s var(--ease)}
+.onboard.show .onboard-in{transform:none}
+.onboard-mark{width:56px;height:56px;border-radius:50%;border:2px solid var(--accent);position:relative;flex:0 0 auto;
+  box-shadow:0 0 30px rgba(155,143,199,.55);animation:breathe 6s var(--ease) infinite}
+.onboard-mark::after{content:"";position:absolute;inset:18px;border-radius:50%;background:var(--accent-2)}
+.onboard-title{font-size:25px;line-height:1.3;color:var(--text);font-weight:600;letter-spacing:.2px}
+.onboard-title b{color:var(--accent-2);font-weight:600}
+.onboard-pillars{display:flex;flex-direction:column;gap:13px;width:100%;text-align:left}
+.onboard-pill{display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r-md);padding:15px 16px}
+.onboard-pill .pic{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:10px;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));font-size:17px}
+.onboard-pill .ptx b{display:block;font-size:14.5px;font-weight:600;color:var(--text);letter-spacing:.2px;margin-bottom:3px}
+.onboard-pill .ptx span{font-size:13px;line-height:1.5;color:var(--muted)}
+.onboard-cta{width:100%;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#12101A;border:none;
+  border-radius:var(--r-md);padding:15px 20px;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;
+  letter-spacing:.3px;transition:.25s;box-shadow:0 8px 24px rgba(155,143,199,.28)}
+.onboard-cta:hover{transform:translateY(-1px);box-shadow:0 12px 30px rgba(155,143,199,.36)}
+.onboard-cta:active{transform:translateY(0)}
+
 /* chips de lema */
 .lema-chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{background:var(--surface);border:1px solid var(--border);color:var(--muted);border-radius:20px;
@@ -591,7 +617,7 @@ var LEMA_SUGGESTIONS = [
   "Volvé a lo simple.",
   "Estás acá. Con eso empieza.",
 ];
-var APP_VERSION = "2.0";
+var APP_VERSION = "2.1";
 
 /* ======================================================================
    STORE — LocalStorage
@@ -608,16 +634,17 @@ function load(){
   var raw = null;
   try { raw = localStorage.getItem(KEY); } catch(e){}
   var st = raw ? safeParse(raw) : null;
+  var isExisting = !!(st && typeof st==="object");
   if(!st || typeof st!=="object") st = {};
   st.config = Object.assign({}, DEFAULT_CONFIG, st.config||{});
   st.dias = st.dias || {};
   if(!st.schema || !Array.isArray(st.schema) || !st.schema.length) st.schema = cloneDefaultSchema();
   else normalizeSchema(st.schema);
-  migrateSchema(st);
+  migrateSchema(st, isExisting);
   return st;
 }
 /* migraciones one-shot sobre el schema ya guardado del usuario */
-function migrateSchema(st){
+function migrateSchema(st, isExisting){
   st.flags = st.flags || {};
   if(!st.flags.pornoHidden){
     st.schema.forEach(function(s){ s.items.forEach(function(it){ if(it.id==="porno") it.hidden=true; }); });
@@ -626,6 +653,11 @@ function migrateSchema(st){
   if(!st.flags.kmFields){
     st.schema.forEach(function(s){ s.items.forEach(function(it){ if(it.id==="corri"||it.id==="camine") it.km=true; }); });
     st.flags.kmFields=true;
+  }
+  /* onboarding: solo lo ve quien abre la app por primera vez.
+     Quien ya tenía datos guardados lo marca visto para no verlo retroactivo. */
+  if(st.flags.onboardingSeen===undefined){
+    st.flags.onboardingSeen = isExisting ? true : false;
   }
 }
 function safeParse(s){ try{ return JSON.parse(s); }catch(e){ return null; } }
@@ -1887,6 +1919,30 @@ function currentLema(){
   var l=(state.config.lema||"").trim();
   return l ? l : LEMA_SUGGESTIONS[seedIndex(TODAY, LEMA_SUGGESTIONS.length)];
 }
+/* onboarding: pantalla de una sola vez que deja en claro los dos pilares */
+function showOnboard(next){
+  var o=el('<div class="onboard" id="onboard"><div class="onboard-in">'+
+    '<div class="onboard-mark"></div>'+
+    '<h2 class="onboard-title">Estabilidad no es <b>productividad</b>.</h2>'+
+    '<div class="onboard-pillars">'+
+      '<div class="onboard-pill"><div class="pic">🌿</div><div class="ptx">'+
+        '<b>Un mal día no te vuelve a cero</b>'+
+        '<span>Fallar un día no te rompe la racha ni borra tu progreso. Se recupera de a poco, sin culpa.</span></div></div>'+
+      '<div class="onboard-pill"><div class="pic">⚖️</div><div class="ptx">'+
+        '<b>Mide cómo estás, no cuánto hiciste</b>'+
+        '<span>El trabajo se registra, pero no suma puntos. Acá cuenta dormir, moverte, tu cabeza — no las horas de laburo.</span></div></div>'+
+    '</div>'+
+    '<button class="onboard-cta" id="onboardCta">Entendido, empezar</button>'+
+  '</div></div>');
+  document.body.appendChild(o);
+  requestAnimationFrame(function(){ o.classList.add("show"); });
+  function dismiss(){
+    state.flags.onboardingSeen=true; save();
+    o.classList.remove("show");
+    setTimeout(function(){ if(o.parentNode) o.parentNode.removeChild(o); if(typeof next==="function") next(); }, 550);
+  }
+  document.getElementById("onboardCta").addEventListener("click", dismiss);
+}
 function showSplash(){
   try{ if(sessionStorage.getItem("estab_splash")) return; sessionStorage.setItem("estab_splash","1"); }catch(e){}
   var s=el('<div class="splash" id="splash"><div class="splash-in">'+
@@ -2012,7 +2068,8 @@ function init(){
   renderHoy();
   bindHoy();
   initParticles();
-  showSplash();
+  if(!state.flags.onboardingSeen){ showOnboard(showSplash); }
+  else { showSplash(); }
   document.addEventListener("pointerdown", function armOnce(){ armAmbient(); }, { once:true });
   if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(function(){}); }
   // cerrar modal tocando el fondo

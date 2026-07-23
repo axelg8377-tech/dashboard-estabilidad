@@ -109,7 +109,12 @@ body{
 .check{display:flex;align-items:center;gap:13px;cursor:pointer;user-select:none}
 .check input{position:absolute;opacity:0;width:0;height:0}
 .box{width:24px;height:24px;flex:0 0 24px;border-radius:8px;border:1.8px solid var(--border-2);
-  display:grid;place-items:center;transition:.28s var(--ease);background:var(--surface)}
+  display:grid;place-items:center;transition:.28s var(--ease);background:var(--surface);position:relative}
+.box.pop{animation:boxpop .46s var(--ease)}
+@keyframes boxpop{0%{transform:scale(1.04)}32%{transform:scale(1.34);box-shadow:0 0 18px 3px rgba(155,143,199,.55)}70%{transform:scale(.93)}100%{transform:scale(1.04);box-shadow:none}}
+.check-ripple{position:absolute;left:50%;top:50%;width:24px;height:24px;transform:translate(-50%,-50%);
+  border-radius:9px;border:2px solid var(--accent-2);pointer-events:none;animation:ripple .62s var(--ease) forwards}
+@keyframes ripple{0%{opacity:.85;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(2.7)}}
 .box svg{width:15px;height:15px;stroke:#12101A;stroke-width:3.2;fill:none;stroke-linecap:round;stroke-linejoin:round;
   stroke-dasharray:26;stroke-dashoffset:26;transition:stroke-dashoffset .32s var(--ease)}
 .check input:checked ~ .box{background:linear-gradient(135deg,var(--accent),var(--accent-2));border-color:transparent;transform:scale(1.04)}
@@ -300,6 +305,12 @@ input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:tran
 .ed-newtype{flex:0 0 auto;background:var(--surface-2);border:1px solid var(--border);color:var(--text);
   border-radius:9px;padding:9px 8px;font-size:12px;font-family:inherit;cursor:pointer}
 .ed-newtype:focus{outline:none;border-color:var(--accent)}
+.type-list{display:flex;flex-direction:column;gap:9px;margin-top:4px}
+.type-opt{display:flex;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--border);
+  color:var(--text);border-radius:12px;padding:13px 15px;font-size:14px;font-family:inherit;cursor:pointer;transition:.2s}
+.type-opt:hover{border-color:var(--border-2)}
+.type-opt.on{border-color:var(--accent);background:var(--surface-2);color:var(--accent-2)}
+.type-now{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted-2)}
 .ed-newname{flex:1;min-width:0;background:var(--surface);border:1px dashed var(--border-2);color:var(--text);border-radius:9px;padding:9px 11px;font-size:13px;font-family:inherit}
 .ed-newname:focus{outline:none;border-color:var(--accent);border-style:solid}
 .ed-newname::placeholder{color:var(--muted-2)}
@@ -903,11 +914,13 @@ function onHoyChange(e){
   if(type==="check"){
     if(!e.target.classList.contains("js-check")) return;   // ignorar el input de km del mismo ítem
     d[id]=e.target.checked; if(ITEM[id]&&ITEM[id].km) wrap.classList.toggle("on", e.target.checked);
+    if(e.target.checked) celebrateCheck(wrap);
   }
   else if(type==="check_num"||type==="check_text"){
     if(e.target.classList.contains("js-check")){
       var cur=d[id]||{done:false,val:""}; cur.done=e.target.checked; d[id]=cur;
       wrap.classList.toggle("on", e.target.checked);
+      if(e.target.checked) celebrateCheck(wrap);
     }
   }
   else if(type==="select"||type==="toggle"){
@@ -949,6 +962,14 @@ function cleanupEmpty(d,id){
   if(v && typeof v==="object" && v.done===false && (v.val===""||v.val==null)){ delete d[id]; }
 }
 function refreshRingSafe(){ if(document.getElementById("ringFg")) refreshRing(); }
+function celebrateCheck(wrap){
+  var box=wrap.querySelector(".box"); if(!box) return;
+  box.classList.remove("pop"); void box.offsetWidth; box.classList.add("pop");
+  var r=document.createElement("span"); r.className="check-ripple"; box.appendChild(r);
+  setTimeout(function(){ if(r.parentNode) r.parentNode.removeChild(r); }, 650);
+  if(navigator.vibrate){ try{ navigator.vibrate(12); }catch(e){} }
+  if(state.config.soundFocus) tick();
+}
 
 /* ======================================================================
    CALENDARIO
@@ -1063,6 +1084,19 @@ function openDayModal(ds){
   m.querySelector("#mOpen").onclick=function(){ closeModal(); activeDate=ds; renderHoy(); switchTab("hoy"); };
 }
 function closeModal(){ document.getElementById("modalbg").classList.remove("open"); }
+
+/* confirmación linda (reemplaza al confirm() nativo) */
+function confirmSheet(opts){
+  var m=document.getElementById("modal");
+  m.innerHTML='<div class="grab"></div><h3>'+esc(opts.title)+'</h3>'+
+    (opts.body?'<p class="msub">'+esc(opts.body)+'</p>':'')+
+    '<div class="btn-row" style="margin-top:8px">'+
+      '<button class="btn'+(opts.danger?" danger":"")+'" id="cfOk" style="flex:1'+(opts.danger?';border-color:var(--st-red);color:#e0a5a5':';background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#12101A;border-color:transparent;font-weight:600')+'">'+esc(opts.okLabel||"Sí")+'</button>'+
+      '<button class="btn" id="cfNo">'+esc(opts.noLabel||"No, dejar")+'</button></div>';
+  openModal();
+  m.querySelector("#cfOk").onclick=function(){ closeModal(); if(opts.onOk) opts.onOk(); };
+  m.querySelector("#cfNo").onclick=function(){ closeModal(); if(opts.onNo) opts.onNo(); };
+}
 
 /* ======================================================================
    MÉTRICAS auxiliares
@@ -1446,8 +1480,8 @@ function renderConfig(){
   if(sp) sp.onclick=function(){ openModal(); createPinThen(function(){ closeModal(); renderConfig(); }); };
   var cp=v.querySelector("#cfgClearPin");
   if(cp) cp.onclick=function(){
-    if(!confirm("¿Quitar el PIN? Vas a tener que crear uno nuevo la próxima vez que entres al foco.")) return;
-    state.config.focusPin=""; save(); renderConfig();
+    confirmSheet({ title:"¿Quitar el PIN?", body:"Vas a tener que crear uno nuevo la próxima vez que entres al foco.",
+      okLabel:"Quitar PIN", danger:true, onOk:function(){ state.config.focusPin=""; save(); renderConfig(); } });
   };
   renderEditor(); bindEditor();
   v.querySelector("#edReset").onclick=resetSchema;
@@ -1469,6 +1503,43 @@ function newItemOfType(t, name, secId){
   else { it.type="check"; it.counts=true; }
   return it;
 }
+function isTypeEditable(it){
+  return ["check","check_num","check_text","select","toggle","slider"].indexOf(it.type)>=0;
+}
+function itemTypeKey(it){
+  if(it.type==="select" && it.score==="noise") return "tramo";
+  if(it.type==="check_num") return "num";
+  if(it.type==="check_text") return "text";
+  if(it.type==="toggle") return "sino";
+  if(it.type==="slider") return "escala";
+  return "check";
+}
+function convertItemType(it, t, secId){
+  delete it.opts; delete it.unit; delete it.placeholder; delete it.target; delete it.km; delete it.score;
+  if(t==="tramo"){ it.type="select"; it.opts=NOISE_OPTS; it.score="noise"; it.counts=false; }
+  else if(t==="num"){ it.type="check_num"; it.unit=""; it.counts=(it.counts!==false); }
+  else if(t==="text"){ it.type="check_text"; it.placeholder=""; it.counts=(it.counts!==false); }
+  else if(t==="sino"){ it.type="toggle"; it.counts=false; if(secId==="ruido") it.score="noise"; }
+  else if(t==="escala"){ it.type="slider"; it.counts=false; }
+  else { it.type="check"; it.counts=(it.counts!==false); }
+}
+function openTypeEditor(secId, itemId){
+  var sec=schemaSection(secId), it=findItem(sec, itemId); if(!it) return;
+  var m=document.getElementById("modal");
+  function draw(){
+    var cur=itemTypeKey(it);
+    var h='<div class="grab"></div><h3>Tipo de "'+esc(it.label)+'"</h3>'+
+      '<p class="msub">Elegí cómo se registra este hábito.</p><div class="type-list">';
+    ED_TYPES.forEach(function(o){ h+='<button class="type-opt'+(o[0]===cur?" on":"")+'" data-t="'+o[0]+'">'+o[1]+
+      (o[0]===cur?' <span class="type-now">actual</span>':'')+'</button>'; });
+    h+='</div><div class="btn-row" style="margin-top:14px"><button class="btn" id="typeClose" style="flex:1">Listo</button></div>';
+    m.innerHTML=h;
+    m.querySelectorAll(".type-opt").forEach(function(b){ b.onclick=function(){
+      convertItemType(it, b.getAttribute("data-t"), sec.id); afterSchemaChange(); draw(); }; });
+    m.querySelector("#typeClose").onclick=closeModal;
+  }
+  draw(); openModal();
+}
 function schemaSection(id){ return state.schema.filter(function(s){return s.id===id;})[0]; }
 function findItem(sec,id){ return sec.items.filter(function(x){return x.id===id;})[0]; }
 function afterSchemaChange(){ rebuildItemMap(); save(); renderEditor(); }
@@ -1485,6 +1556,9 @@ function renderEditor(){
           ? '<button class="ed-btn ed-star'+(it.counts?" on":"")+'" data-act="counts" title="Cuenta para la estabilidad">★</button>'
           : '<span class="ed-btn ghost"></span>')+
         '<button class="ed-btn ed-eye'+(it.hidden?" off":"")+'" data-act="hide" title="Mostrar / ocultar">'+(it.hidden?"🙈":"👁")+'</button>'+
+        (isTypeEditable(it)
+          ? '<button class="ed-btn ed-edit" data-act="type" title="Cambiar tipo">✏️</button>'
+          : '<span class="ed-btn ghost"></span>')+
         '<button class="ed-btn ed-del" data-act="del" title="Borrar">🗑</button>'+
       '</div>';
     });
@@ -1516,10 +1590,11 @@ function bindEditor(){
     var it=findItem(sec, itemEl.getAttribute("data-id")); if(!it) return;
     if(act==="counts"){ it.counts=!it.counts; afterSchemaChange(); }
     else if(act==="hide"){ it.hidden=!it.hidden; afterSchemaChange(); }
+    else if(act==="type"){ openTypeEditor(sec.id, it.id); }
     else if(act==="del"){
-      if(!confirm('¿Borrar "'+it.label+'"? Se saca de la app (tus registros viejos quedan guardados).')) return;
-      sec.items=sec.items.filter(function(x){ return x.id!==it.id; });
-      afterSchemaChange();
+      confirmSheet({ title:'¿Borrar "'+it.label+'"?', body:'Se saca de la app. Tus registros viejos quedan guardados.',
+        okLabel:"Sí, borrar", danger:true, onOk:function(){
+          sec.items=sec.items.filter(function(x){ return x.id!==it.id; }); afterSchemaChange(); } });
     }
   };
   cont.oninput=function(e){
@@ -1531,9 +1606,8 @@ function bindEditor(){
   };
 }
 function resetSchema(){
-  if(!confirm("Vuelven todos los hábitos y secciones originales. Tus registros de cada día no se tocan. ¿Seguir?")) return;
-  state.schema=cloneDefaultSchema();
-  rebuildItemMap(); save(); renderEditor();
+  confirmSheet({ title:"Restaurar hábitos por defecto", body:"Vuelven todos los hábitos y secciones originales. Tus registros de cada día no se tocan.",
+    okLabel:"Restaurar", onOk:function(){ state.schema=cloneDefaultSchema(); rebuildItemMap(); save(); renderEditor(); } });
 }
 
 function exportData(){
@@ -1550,25 +1624,29 @@ function importData(e){
   r.onload=function(){
     var obj=safeParse(r.result);
     if(!obj || typeof obj!=="object" || !obj.dias){ alert("Ese archivo no parece una copia válida."); return; }
-    if(!confirm("Esto reemplaza tus datos actuales por los de la copia. ¿Seguir?")) return;
-    state=Object.assign({}, obj);
-    state.config=Object.assign({},DEFAULT_CONFIG,state.config||{});
-    state.dias=state.dias||{};
-    state.schema=(state.schema&&state.schema.length)?normalizeSchema(state.schema):cloneDefaultSchema();
-    rebuildItemMap();
-    save(); renderAll(); switchTab("hoy");
+    confirmSheet({ title:"Importar copia", body:"Esto reemplaza tus datos actuales por los de la copia.",
+      okLabel:"Sí, importar", danger:true, onOk:function(){
+        state=Object.assign({}, obj);
+        state.config=Object.assign({},DEFAULT_CONFIG,state.config||{});
+        state.dias=state.dias||{};
+        state.schema=(state.schema&&state.schema.length)?normalizeSchema(state.schema):cloneDefaultSchema();
+        migrateSchema(state);
+        rebuildItemMap();
+        save(); renderAll(); switchTab("hoy");
+      } });
   };
   r.readAsText(f);
   e.target.value="";
 }
 function wipeData(){
-  if(!confirm("Se borran todos tus registros y objetivos de este dispositivo. Esto no se puede deshacer. ¿Seguro?")) return;
-  if(!confirm("Última confirmación: ¿borrar todo?")) return;
-  try{ localStorage.removeItem(KEY); }catch(e){}
-  state={ config:Object.assign({},DEFAULT_CONFIG), dias:{}, schema:cloneDefaultSchema() };
-  rebuildItemMap();
-  activeDate=TODAY;
-  renderAll(); switchTab("hoy");
+  confirmSheet({ title:"¿Borrar todo?", body:"Se borran todos tus registros y objetivos de este dispositivo. Esto no se puede deshacer.",
+    okLabel:"Sí, borrar todo", danger:true, onOk:function(){
+      try{ localStorage.removeItem(KEY); }catch(e){}
+      state={ config:Object.assign({},DEFAULT_CONFIG), dias:{}, schema:cloneDefaultSchema(), flags:{ pornoHidden:true, kmFields:true } };
+      rebuildItemMap();
+      activeDate=TODAY;
+      renderAll(); switchTab("hoy");
+    } });
 }
 
 /* ======================================================================
@@ -1594,35 +1672,50 @@ function tone(freq, dur, gain, when){
 function chimeIn(){ if(!state.config.soundFocus) return; tone(523.25,0.55,0.10,0); tone(659.25,0.6,0.085,0.12); }
 function chimeOut(){ if(!state.config.soundFocus) return; tone(659.25,0.5,0.09,0); tone(523.25,0.7,0.08,0.15); tone(392,0.95,0.07,0.3); }
 
-/* ambiente muy suave y continuo (pad sintetizado + respiración lenta) */
-var ambient=null;
-function ambientStart(){
-  if(ambient) return;
-  var a=audio(); if(!a) return;
+/* pad continuo reutilizable: acorde cálido (raíz + quinta + octava) con trémolo lento */
+function makePad(targetGain){
+  var a=audio(); if(!a) return null;
   var master=a.createGain(); master.connect(a.destination);
   master.gain.setValueAtTime(0.0001, a.currentTime);
-  master.gain.linearRampToValueAtTime(0.016, a.currentTime+3);   // fade-in lento
-  var lp=a.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=560; lp.connect(master);
-  var o1=a.createOscillator(); o1.type="sine"; o1.frequency.value=110; o1.connect(lp);
-  var g2=a.createGain(); g2.gain.value=0.5;
-  var o2=a.createOscillator(); o2.type="sine"; o2.frequency.value=165; o2.detune.value=5; o2.connect(g2); g2.connect(lp);
-  var lfo=a.createOscillator(); lfo.type="sine"; lfo.frequency.value=0.06;   // respiración ~16s
-  var lfoG=a.createGain(); lfoG.gain.value=0.009; lfo.connect(lfoG); lfoG.connect(master.gain);
-  o1.start(); o2.start(); lfo.start();
-  ambient={ o1:o1, o2:o2, lfo:lfo, master:master, ctx:a };
+  master.gain.linearRampToValueAtTime(targetGain, a.currentTime+2.2);      // fade-in
+  var lp=a.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=780; lp.connect(master);
+  var voices=[[110,0.55],[164.81,0.38],[220,0.24]];   // A2 · E3 · A3
+  var oscs=voices.map(function(v){
+    var o=a.createOscillator(); o.type="sine"; o.frequency.value=v[0]; o.detune.value=(Math.random()*6-3);
+    var g=a.createGain(); g.gain.value=v[1]; o.connect(g); g.connect(lp); o.start(); return o;
+  });
+  var lfo=a.createOscillator(); lfo.type="sine"; lfo.frequency.value=0.08;  // respiración ~12s
+  var lfoG=a.createGain(); lfoG.gain.value=targetGain*0.45; lfo.connect(lfoG); lfoG.connect(master.gain); lfo.start();
+  return { a:a, master:master, oscs:oscs, lfo:lfo, target:targetGain };
 }
-function ambientStop(){
-  if(!ambient) return;
-  var amb=ambient; ambient=null;
+function stopPad(p){
+  if(!p) return;
   try{
-    var t=amb.ctx.currentTime;
-    amb.master.gain.cancelScheduledValues(t);
-    amb.master.gain.setValueAtTime(0.014, t);
-    amb.master.gain.linearRampToValueAtTime(0.0001, t+1.2);
-    setTimeout(function(){ try{ amb.o1.stop(); amb.o2.stop(); amb.lfo.stop(); }catch(e){} }, 1400);
+    var t=p.a.currentTime;
+    p.master.gain.cancelScheduledValues(t);
+    p.master.gain.setValueAtTime(Math.max(0.0001,p.target), t);
+    p.master.gain.linearRampToValueAtTime(0.0001, t+1.1);
+    setTimeout(function(){ try{ p.oscs.forEach(function(o){o.stop();}); p.lfo.stop(); }catch(e){} }, 1300);
   }catch(e){}
 }
+/* ambiente de la app (togglable) */
+var ambient=null;
+function ambientStart(){ if(!ambient) ambient=makePad(0.06); }
+function ambientStop(){ stopPad(ambient); ambient=null; }
 function armAmbient(){ if(state.config.soundAmbient) ambientStart(); }
+/* pad del modo focus (mientras dura, atado al toggle de sonido del foco) */
+var focusPad=null;
+function focusSoundStart(){ if(state.config.soundFocus && !focusPad) focusPad=makePad(0.075); }
+function focusSoundStop(){ stopPad(focusPad); focusPad=null; }
+/* tic corto y suave al marcar un hábito */
+function tick(){
+  var a=audio(); if(!a) return;
+  var t0=a.currentTime, o=a.createOscillator(), g=a.createGain();
+  o.type="triangle"; o.frequency.setValueAtTime(880,t0); o.frequency.exponentialRampToValueAtTime(1320,t0+0.06);
+  g.gain.setValueAtTime(0.0001,t0); g.gain.linearRampToValueAtTime(0.09,t0+0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+0.16);
+  o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0+0.2);
+}
 
 /* ======================================================================
    WAKE LOCK  (mantener pantalla encendida en foco)
@@ -1723,7 +1816,7 @@ function startFocus(sec, label){
   closeModal();
   focus.active=true; focus.totalSec=sec; focus.endTime=Date.now()+sec*1000; focus.label=label||"";
   focusEl().classList.add("open");
-  reqWake(); chimeIn();
+  reqWake(); chimeIn(); focusSoundStart();
   drawFocusRunning();
   if(focus.timer) clearInterval(focus.timer);
   focus.timer=setInterval(focusTick,250);
@@ -1761,7 +1854,7 @@ function showExitPin(stage){
     '<button class="focus-exit" id="exitBack" style="margin-top:18px">Volver al foco</button></div>';
   pinPad(f.querySelector("#exitPin"),{ title:title, sub:sub, onComplete:function(code,api){
     if(code!==state.config.focusPin){ api.reset("PIN incorrecto",true); return; }
-    if(stage===1) showExitPin(2); else endFocus();
+    if(stage===1) showExitPin(2); else { chimeOut(); endFocus(); }
   }});
   f.querySelector("#exitBack").onclick=function(){ if(focus.active) drawFocusRunning(); };
 }
@@ -1769,7 +1862,7 @@ function completeFocus(){
   if(focus.timer){ clearInterval(focus.timer); focus.timer=null; }
   focus.active=false;
   logFocus(Math.round(focus.totalSec/60));
-  chimeOut(); relWake();
+  chimeOut(); focusSoundStop(); relWake();
   var mins=Math.round(focus.totalSec/60), f=focusEl();
   f.innerHTML='<div class="focus-inner"><div class="focus-time" style="font-size:46px">✓</div>'+
     '<div class="focus-sub" style="font-size:15.5px;color:var(--text);margin-top:18px">Cerraste '+mins+' minutos de foco.<br>Bien ahí. Volvé cuando quieras.</div>'+
@@ -1778,7 +1871,7 @@ function completeFocus(){
 }
 function endFocus(){
   if(focus.timer){ clearInterval(focus.timer); focus.timer=null; }
-  focus.active=false; relWake();
+  focus.active=false; relWake(); focusSoundStop();
   var f=focusEl(); f.classList.remove("open"); f.innerHTML="";
 }
 function logFocus(mins){

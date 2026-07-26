@@ -429,28 +429,85 @@ input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:tran
 .fire-sub{font-size:12.5px;color:var(--muted);line-height:1.4}
 .fire-best{font-size:11px;color:var(--muted-2);margin-top:5px}
 .fire-best.record{color:var(--f-core,#F7D98A)}
-/* la intensidad del fuego es el largo de la racha */
-.fire.l1{--f-out:#8A5A32;--f-mid:#C2803F;--f-core:#E8C98A}
+/* La racha tiene color propio y sube de temperatura, como el fuego de verdad:
+   nace en el lavanda de la app, se calienta a ámbar y coral, y al máximo llega al
+   violeta eléctrico con núcleo blanco — la llama más caliente no es naranja.
+   Así el nivel 4 es inconfundible y no se pisa con el ámbar de "productividad". */
+.fire.l1,.fire-card.l1{--f-out:#5E5480;--f-mid:#9B8FC7;--f-core:#D8CEEC}
 .fire.l1 .flame{width:40px;height:54px} .fire.l1 .fire-n{font-size:28px}
-.fire.l2{--f-out:#B75F22;--f-mid:#E0913F;--f-core:#F7D98A}
-.fire.l2 .flame{width:50px;height:66px}
-.fire.l3{--f-out:#D8571A;--f-mid:#F2932F;--f-core:#FFE9A8}
-.fire.l3 .fire-art::after{content:"";position:absolute;inset:-14px;border-radius:50%;
-  background:radial-gradient(circle,rgba(242,147,47,.22),transparent 68%);animation:breathe 3.4s var(--ease) infinite}
-.fire.l4{--f-out:#E8460F;--f-mid:#FF9E2C;--f-core:#FFF6DC}
-.fire.l4 .flame{width:66px;height:84px}
-.fire.l4 .fire-art::after{content:"";position:absolute;inset:-20px;border-radius:50%;
-  background:radial-gradient(circle,rgba(255,158,44,.30),transparent 70%);animation:breathe 2.6s var(--ease) infinite}
-.fire.l4 .fire-n{font-size:40px}
-.fire.l4 .fire-lv{color:var(--f-core)}
+.fire.l2,.fire-card.l2{--f-out:#A85E2A;--f-mid:#E8A04A;--f-core:#FFE0A0}
+.fire.l2 .flame{width:52px;height:68px}
+.fire.l3,.fire-card.l3{--f-out:#D8401A;--f-mid:#FF6B3D;--f-core:#FFD9A8}
+.fire.l3 .flame{width:60px;height:78px}
+.fire.l3 .fire-n{font-size:37px;color:#FFC9A8}
+.fire.l3 .fire-art::after{content:"";position:absolute;inset:-16px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,107,61,.30),transparent 68%);animation:breathe 3.2s var(--ease) infinite}
+.fire.l4,.fire-card.l4{--f-out:#7B1FA2;--f-mid:#E040FB;--f-core:#FFFFFF}
+.fire.l4 .flame{width:70px;height:90px}
+.fire.l4 .fire-art::after{content:"";position:absolute;inset:-24px;border-radius:50%;
+  background:radial-gradient(circle,rgba(224,64,251,.38),transparent 70%);animation:breathe 2.4s var(--ease) infinite}
+.fire.l4 .fire-n{font-size:42px;color:#F6E4FF;text-shadow:0 0 22px rgba(224,64,251,.55)}
+.fire.l4 .fire-lv{color:#F0A6FF;letter-spacing:1.6px}
+.fire.l4 .spark{width:4px;height:4px;box-shadow:0 0 6px rgba(224,64,251,.9)}
 @keyframes breathe{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.14);opacity:1}}
+
+/* meta hacia el próximo hito */
+.fire-goal{margin-top:18px;padding-top:15px;border-top:1px solid rgba(199,184,224,.09)}
+.fire-goal-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;
+  font-size:12.5px;color:var(--muted)}
+.fire-goal-n{color:var(--f-mid,var(--accent-2));font-weight:600;font-size:12px}
+.fire-goal-bar{height:7px;border-radius:5px;background:rgba(199,184,224,.10);overflow:hidden}
+.fire-goal-fill{height:100%;border-radius:5px;transition:width .8s var(--ease);
+  background:linear-gradient(90deg,var(--f-out,#8A5A32),var(--f-mid,#E0913F))}
+.fire-hito{margin-top:16px;font-size:12px;letter-spacing:.8px;text-transform:uppercase;
+  color:var(--f-core,#F7D98A);text-align:center;padding:9px;border-radius:var(--r-sm);
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+/* la celebración del récord: el momento más importante del sistema */
+.fire-record{display:flex;align-items:center;gap:12px;margin-top:16px;padding:13px 14px;
+  border-radius:var(--r-md);background:linear-gradient(135deg,rgba(224,64,251,.16),rgba(255,107,61,.07));
+  border:1px solid rgba(224,64,251,.32)}
+.fr-ico{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;border-radius:9px;
+  background:rgba(224,64,251,.18)}
+.fr-ico svg{width:19px;height:19px;fill:none;stroke:#F0A6FF;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fr-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.fr-tx b{font-size:14px;color:#F6E4FF;font-weight:600}
+.fr-tx span{font-size:12px;color:var(--muted);line-height:1.4}
+
+/* línea de tiempo de los últimos 30 días */
+.tl-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:11px;
+  font-size:12px;color:var(--muted)}
+.tl-lab{color:var(--muted-2);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:55%}
+.tl{display:flex;gap:3px}
+.tl i{flex:1;height:30px;border-radius:4px;display:block}
+.tl .tl-si{background:linear-gradient(180deg,var(--f-mid,#FF8A5B),var(--f-out,#E0561F))}
+.tl .tl-no{background:rgba(199,184,224,.10)}
+.tl .tl-vacio{background:rgba(199,184,224,.04);border:1px dashed rgba(199,184,224,.10)}
+
+/* hitos */
+.hitos{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px}
+.hito{background:var(--tile);border:1px solid var(--border);border-radius:var(--r-md);
+  padding:11px 6px;text-align:center;opacity:.42;transition:.3s var(--ease)}
+.hito.on{opacity:1;border-color:rgba(224,64,251,.35);
+  background:linear-gradient(160deg,rgba(224,64,251,.13),rgba(255,107,61,.05))}
+.hito-n{display:block;font-size:19px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.hito.on .hito-n{color:#F0A6FF}
+.hito-t{display:block;font-size:9.5px;color:var(--muted-2);margin-top:3px;line-height:1.25}
+
+/* rachas anteriores */
+.run-row{margin-bottom:13px}
+.run-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+.run-len{font-size:16px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+.run-len small{font-size:11.5px;font-weight:400;color:var(--muted-2)}
+.run-when{font-size:11px;color:var(--muted-2);white-space:nowrap}
+.run-bar{height:7px;border-radius:5px;background:rgba(199,184,224,.09);overflow:hidden}
+.run-fill{height:100%;border-radius:5px;background:linear-gradient(90deg,#B7562A,#FF8A5B)}
 /* brasa: la racha se cortó. Baja el brillo, no aparece un cero ni un rojo de alarma */
-.fire.ember{--f-out:#4A3730;--f-mid:#8A5A4A;--f-core:#C08A5E}
+.fire.ember,.fire-card.ember{--f-out:#4A3730;--f-mid:#8A5A4A;--f-core:#C08A5E}
 .fire.ember .flame{width:40px;height:52px;opacity:.75}
 .fire.ember .fl{animation-duration:5.5s}
 .fire.ember .spark{animation-duration:6s;opacity:.5}
 .fire.ember .fire-n{font-size:26px;color:var(--muted)}
-.fire.off{--f-out:#2E2A38;--f-mid:#4A4458;--f-core:#6A6280}
+.fire.off,.fire-card.off{--f-out:#2E2A38;--f-mid:#4A4458;--f-core:#6A6280}
 .fire.off .flame{opacity:.5;width:40px;height:52px}
 .fire.off .spark{display:none}
 .fire.off .fire-n{font-size:24px;color:var(--muted)}
@@ -465,8 +522,8 @@ input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:tran
 .streak:hover{border-color:var(--border-2);transform:translateY(-2px)}
 .streak .em{font-size:20px;height:22px;display:flex;align-items:center}
 .streak .em svg{width:19px;height:19px;fill:none;stroke:var(--muted-2);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.streak.l1 .em svg{stroke:#C2803F} .streak.l2 .em svg{stroke:#E0913F;fill:rgba(224,145,63,.14)}
-.streak.l3 .em svg{stroke:#F2932F;fill:rgba(242,147,47,.22)} .streak.l4 .em svg{stroke:#FF9E2C;fill:rgba(255,158,44,.32)}
+.streak.l1 .em svg{stroke:#9B8FC7} .streak.l2 .em svg{stroke:#E8A04A;fill:rgba(232,160,74,.15)}
+.streak.l3 .em svg{stroke:#FF6B3D;fill:rgba(255,107,61,.22)} .streak.l4 .em svg{stroke:#E040FB;fill:rgba(224,64,251,.30)}
 .streak .big{font-size:27px;font-weight:600;margin-top:6px;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
 .streak .big small{font-size:13px;color:var(--muted);font-weight:400;margin-left:3px}
 .streak .lab{font-size:12px;color:var(--muted);margin-top:2px}
@@ -476,12 +533,12 @@ input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:tran
 .streak.zero .lab{color:var(--muted-2)}
 .streak.zero .big{color:rgba(236,233,242,.30)}
 .streak.zero .em svg{stroke:rgba(236,233,242,.22)}
-.streak.l1{border-color:rgba(194,128,63,.22)}
-.streak.l2{border-color:rgba(224,145,63,.30);background:linear-gradient(160deg,rgba(224,145,63,.07),transparent 70%)}
-.streak.l3{border-color:rgba(242,147,47,.42);background:linear-gradient(160deg,rgba(242,147,47,.12),transparent 72%)}
-.streak.l4{border-color:rgba(255,158,44,.55);background:linear-gradient(160deg,rgba(255,158,44,.18),transparent 74%);
-  box-shadow:0 12px 30px -18px rgba(255,158,44,.65)}
-.streak.l3 .big,.streak.l4 .big{color:#FFCF8A}
+.streak.l1{border-color:rgba(155,143,199,.26)}
+.streak.l2{border-color:rgba(232,160,74,.32);background:linear-gradient(160deg,rgba(232,160,74,.08),transparent 70%)}
+.streak.l3{border-color:rgba(255,107,61,.44);background:linear-gradient(160deg,rgba(255,107,61,.13),transparent 72%)}
+.streak.l4{border-color:rgba(224,64,251,.55);background:linear-gradient(160deg,rgba(224,64,251,.18),transparent 74%);
+  box-shadow:0 12px 32px -16px rgba(224,64,251,.7)}
+.streak.l3 .big{color:#FFC0A0} .streak.l4 .big{color:#F0A6FF}
 .st-best{font-size:10.5px;color:var(--muted-2);margin-top:6px}
 .cons-h{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin:16px 0 10px;font-weight:600}
 .cons-h:first-of-type{margin-top:0}
@@ -616,8 +673,10 @@ input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:tran
 .modal .mempty{font-size:13px;color:var(--muted-2);text-align:center;padding:20px}
 
 /* ============ modo focus ============ */
+/* opaco: es un elemento de primer nivel y, translúcido, dejaba pasar el halo
+   morado del fondo — el mismo problema que tenían las tarjetas */
 .focus-launch{display:flex;align-items:center;gap:13px;width:100%;text-align:left;cursor:pointer;
-  background:linear-gradient(135deg,rgba(155,143,199,.18),rgba(199,184,224,.06));
+  background:#221E30;
   border:1px solid var(--border-2);border-radius:var(--r-lg);padding:15px 17px;margin-bottom:16px;
   color:var(--text);font-family:inherit;transition:.3s var(--ease);box-shadow:var(--shadow)}
 .focus-launch:hover{border-color:var(--accent);transform:translateY(-1px)}
@@ -1088,7 +1147,7 @@ var LEMA_SUGGESTIONS = [
   "Volvé a lo simple.",
   "Estás acá. Con eso empieza.",
 ];
-var APP_VERSION = "4.2";
+var APP_VERSION = "4.3";
 
 /* ======================================================================
    STORE — LocalStorage
@@ -1692,7 +1751,7 @@ function bindHoy(){
   });
 }
 function onHoyChange(e){
-  if(onRichInput(e)) return;
+  if(onRichInput(e)){ refreshSectionSummary(e.target); return; }
   var wrap=e.target.closest("[data-id]"); if(!wrap) return;
   var id=wrap.getAttribute("data-id"), type=wrap.getAttribute("data-type"), d=day(activeDate);
   if(e.target.classList.contains("js-km")||e.target.classList.contains("js-noisemin")) return; // los maneja onHoyInput
@@ -1715,10 +1774,10 @@ function onHoyChange(e){
     if(type==="toggle") renderHoy(); // muestra/oculta la nota
   }
   cleanupEmpty(d,id);
-  save(); refreshRingSafe();
+  save(); refreshRingSafe(); refreshSectionSummary(e.target);
 }
 function onHoyInput(e){
-  if(onRichInput(e)) return;
+  if(onRichInput(e)){ refreshSectionSummary(e.target); return; }
   var wrap=e.target.closest("[data-id]"); if(!wrap) return;
   var id=wrap.getAttribute("data-id"), type=wrap.getAttribute("data-type"), d=day(activeDate);
   if(e.target.classList.contains("js-km")){
@@ -1741,6 +1800,7 @@ function onHoyInput(e){
   else if(type==="textarea"||type==="victory"){ d[id]=e.target.value; cleanupEmpty(d,id); }
   save();
   if(type!=="slider") refreshRingSafe();
+  refreshSectionSummary(e.target);
 }
 function cleanupEmpty(d,id){
   var v=d[id], it=ITEM[id];
@@ -1919,6 +1979,7 @@ function setScaleValue(wrap, val, viaDrag){
   wrap._prevVal=(prev==null?"__none__":prev);
   save();
   paintScale(wrap, val, prev);
+  refreshSectionSummary(wrap);
   if(!viaDrag && navigator.vibrate){ try{ navigator.vibrate(8); }catch(e){} }
 }
 function paintScale(wrap, val, prev){
@@ -2045,6 +2106,16 @@ function onRichInput(e){
   return false;
 }
 function refreshRingSafe(){ if(document.getElementById("ringFg")) refreshRing(); }
+/* El resumen de la cabecera ("3/6", "2 momentos") se escribe dentro de renderSection,
+   así que al marcar un hábito quedaba desactualizado hasta cambiar de pestaña y volver.
+   Con esto se recalcula en el momento, sin repintar la sección entera. */
+function refreshSectionSummary(nodo){
+  var secEl=nodo && nodo.closest ? nodo.closest("[data-section]") : null;
+  if(!secEl) return;
+  var sec=schemaSection(secEl.getAttribute("data-section")); if(!sec) return;
+  var out=secEl.querySelector(".sec-sum");
+  if(out) out.textContent=sectionSummary(sec, day(activeDate));
+}
 function celebrateCheck(wrap){
   var box=wrap.querySelector(".box"); if(!box) return;
   box.classList.remove("pop"); void box.offsetWidth; box.classList.add("pop");
@@ -2580,23 +2651,51 @@ function availableStreaks(){
   state.schema.forEach(function(s){ s.items.forEach(function(it){ if(!it.hidden && isCheckable(it)) list.push({id:it.id,label:it.label}); }); });
   return list;
 }
-/* Historia completa de una racha: la actual, la mejor de siempre y cuándo se cortó.
-   Sin esto el fuego solo puede celebrar el presente y no tiene con qué consolar. */
-function streakHistory(id){
+/* Todas las rachas de la historia de un hábito, no solo la de ahora.
+   Sin esto el fuego solo puede hablar del presente: no hay con qué consolar,
+   ni con qué mostrar que ya lo lograste antes. */
+function streakRuns(id){
   var v=virtualStreak(id);
   var cond = v ? v.cond : function(d){ return isDone(d,id); };
   var keys=Object.keys(state.dias).filter(function(k){ return hasData(state.dias[k]); }).sort();
-  var out={ cur:streakValue(id), best:0, lastEnd:null, lastLen:0 };
-  if(!keys.length) return out;
-  var ds=keys[0], run=0;
+  var runs=[];
+  if(!keys.length) return runs;
+  var ds=keys[0], ini=null, run=0;
   while(ds<=TODAY){
     var d=state.dias[ds];
-    if(d && hasData(d) && cond(d)){ run++; if(run>out.best) out.best=run; }
-    else if(run>0){ out.lastEnd=addDays(ds,-1); out.lastLen=run; run=0; }
+    if(d && hasData(d) && cond(d)){ if(!run) ini=ds; run++; }
+    else if(run>0){ runs.push({ ini:ini, fin:addDays(ds,-1), len:run, viva:false }); run=0; ini=null; }
     ds=addDays(ds,1);
   }
+  if(run>0) runs.push({ ini:ini, fin:TODAY, len:run, viva:true });
+  return runs;
+}
+function streakHistory(id){
+  var runs=streakRuns(id);
+  var out={ cur:streakValue(id), best:0, lastEnd:null, lastLen:0, runs:runs };
+  runs.forEach(function(r){ if(r.len>out.best) out.best=r.len; });
+  var cerradas=runs.filter(function(r){ return !r.viva; });
+  if(cerradas.length){
+    var u=cerradas[cerradas.length-1];
+    out.lastEnd=u.fin; out.lastLen=u.len;
+  }
+  /* ¿la racha de ahora es la más larga que tuviste? Es el momento de más orgullo
+     del sistema y hasta ahora pasaba desapercibido. */
+  var viva=runs.filter(function(r){ return r.viva; })[0];
+  out.esRecord = !!(viva && viva.len>=2 && viva.len>=out.best);
+  out.superoAlAnterior = !!(viva && cerradas.length && viva.len>Math.max.apply(null, cerradas.map(function(r){return r.len;})));
   return out;
 }
+
+/* Hitos: la racha crece sola, pero cruzar un umbral tiene que notarse. */
+var MILESTONES=[3,7,14,21,30,60,100,180,365];
+var MILESTONE_NAME={3:"Tres días",7:"Una semana",14:"Dos semanas",21:"Tres semanas",
+  30:"Un mes",60:"Dos meses",100:"Cien días",180:"Medio año",365:"Un año"};
+function nextMilestone(n){
+  for(var i=0;i<MILESTONES.length;i++){ if(MILESTONES[i]>n) return MILESTONES[i]; }
+  return null;
+}
+function milestonesHit(n){ return MILESTONES.filter(function(m){ return n>=m; }); }
 /* chispa → llama → fuego → fuego intenso. Sube sola; cuando se corta no se apaga
    de golpe: queda brasa. La aversión a la pérdida hace crecer las rachas, pero es
    el mismo mecanismo que hace abandonar la app cuando se rompen. Acá el fuego
@@ -2646,16 +2745,88 @@ function fireHero(){
   }
   var esBrasa=(mejor.cur===0 && mejor.best>0);
   var cls="fire "+(esBrasa?"ember":lv.tone)+(hoyHecho||mejor.cur===0?"":" pending");
+
+  /* barra hacia el próximo hito: da una meta cercana sin inventar presión */
+  var prox=nextMilestone(mejor.cur), progreso="";
+  if(mejor.cur>0 && prox){
+    var previo=0;
+    MILESTONES.forEach(function(m){ if(m<=mejor.cur) previo=m; });
+    var pct=Math.round((mejor.cur-previo)/(prox-previo)*100);
+    var faltan=prox-mejor.cur;
+    progreso='<div class="fire-goal">'+
+      '<div class="fire-goal-top"><span>'+esc(MILESTONE_NAME[prox]||(prox+" días"))+'</span>'+
+        '<span class="fire-goal-n">faltan '+faltan+(faltan===1?" día":" días")+'</span></div>'+
+      '<div class="fire-goal-bar"><div class="fire-goal-fill" style="width:'+Math.max(4,pct)+'%"></div></div></div>';
+  }
+
   var extra="";
   if(mejor.cur>0 && mejor.best>mejor.cur) extra='<span class="fire-best">tu récord: '+mejor.best+' días</span>';
-  else if(mejor.cur>0 && mejor.cur>=mejor.best) extra='<span class="fire-best record">es tu mejor racha</span>';
 
-  return '<section class="card fire-card"><div class="'+cls+'">'+
+  /* la celebración: cuando la racha de ahora es la más larga que tuviste */
+  var banda="";
+  if(mejor.esRecord && mejor.superoAlAnterior){
+    banda='<div class="fire-record"><span class="fr-ico">'+iconSVG("victoria")+'</span>'+
+      '<span class="fr-tx"><b>Récord nuevo</b><span>Nunca habías sostenido '+esc(streakLabel(mejor.id).toLowerCase())+' tantos días seguidos.</span></span></div>';
+  } else if(mejor.esRecord){
+    extra='<span class="fire-best record">es tu mejor racha</span>';
+  }
+  var hito = (mejor.cur>0 && MILESTONES.indexOf(mejor.cur)>=0)
+    ? '<div class="fire-hito">'+esc(MILESTONE_NAME[mejor.cur]||(mejor.cur+" días"))+' cumplidos</div>' : '';
+
+  /* el nivel también va en la tarjeta: la meta y el hito viven fuera del .fire
+     y necesitan las mismas variables de color */
+  return '<section class="card fire-card '+(esBrasa?"ember":lv.tone)+'"><div class="'+cls+'">'+
     '<div class="fire-art">'+fireSVG()+'</div>'+
     '<div class="fire-tx"><span class="fire-lv">'+esc(esBrasa?"Brasa":lv.name)+'</span>'+
       '<span class="fire-n">'+esc(titulo)+'</span>'+
       '<span class="fire-sub">'+esc(sub)+'</span>'+extra+
-    '</div></div></section>';
+    '</div></div>'+hito+banda+progreso+'</section>';
+}
+
+/* Los últimos 30 días de la racha principal, día por día. Un mapa así dice en un
+   golpe de vista lo que una lista de números no: dónde se cortó y cómo venís. */
+function streakTimeline(id){
+  var v=virtualStreak(id);
+  var cond = v ? v.cond : function(d){ return isDone(d,id); };
+  var celdas=lastDates(30).map(function(ds){
+    var d=state.dias[ds];
+    var st = (!d||!hasData(d)) ? "vacio" : (cond(d)?"si":"no");
+    return '<i class="tl-'+st+'" title="'+prettyDate(ds)+'"></i>';
+  }).join("");
+  return '<div class="tl-wrap"><div class="tl-head"><span>Últimos 30 días</span>'+
+    '<span class="tl-lab">'+esc(streakLabel(id))+'</span></div>'+
+    '<div class="tl">'+celdas+'</div></div>';
+}
+
+/* Medallas de los hitos alcanzados alguna vez, y el resto en gris como horizonte. */
+function milestonesCard(best){
+  if(!best) return "";
+  var h='<section class="card"><div class="card-head"><span class="ic">'+iconSVG("victoria")+'</span>'+
+    '<h2>Hitos</h2><span class="sub">tu marca: '+best+' días</span></div><div class="hitos">';
+  MILESTONES.forEach(function(m){
+    var ok=best>=m;
+    h+='<div class="hito'+(ok?" on":"")+'"><span class="hito-n">'+m+'</span>'+
+       '<span class="hito-t">'+esc(MILESTONE_NAME[m]||"")+'</span></div>';
+  });
+  return h+'</div><p class="note" style="margin-top:12px">Se marcan solos cuando llegás. No hay nada que perder si una racha se corta: los hitos quedan.</p></section>';
+}
+
+/* Rachas pasadas: la prueba de que ya lo lograste antes. */
+function pastRunsCard(id){
+  var runs=streakRuns(id).filter(function(r){ return !r.viva && r.len>=2; });
+  if(!runs.length) return "";
+  runs.sort(function(a,b){ return b.len-a.len; });
+  var top=runs.slice(0,5);
+  var h='<section class="card"><div class="card-head"><span class="ic">'+iconSVG("calendario")+'</span>'+
+    '<h2>Rachas anteriores</h2><span class="sub">'+esc(streakLabel(id))+'</span></div>';
+  var max=top[0].len;
+  top.forEach(function(r){
+    h+='<div class="run-row"><div class="run-top"><span class="run-len">'+r.len+'<small> días</small></span>'+
+      '<span class="run-when">'+prettyDate(r.ini)+' → '+prettyDate(r.fin)+'</span></div>'+
+      '<div class="run-bar"><div class="run-fill" style="width:'+Math.round(r.len/max*100)+'%"></div></div></div>';
+  });
+  if(runs.length>top.length) h+='<p class="note" style="margin-top:10px">Y '+(runs.length-top.length)+' más.</p>';
+  return h+'</section>';
 }
 function streakEditorHTML(){
   var cur=streakIds();
@@ -2853,7 +3024,16 @@ function renderRachas(){
   html+='</div></section>';
   var rep=weeklyReport();
   var top=rep?reportCard(rep):"";
-  document.getElementById("view-rachas").innerHTML=fireHero()+html+top;
+  /* la racha principal manda la línea de tiempo, los hitos y el historial */
+  var principal=null, mejorH=null;
+  ids.forEach(function(id){
+    var h=streakHistory(id);
+    if(!mejorH || h.cur>mejorH.cur || (h.cur===mejorH.cur && h.best>mejorH.best)){ mejorH=h; principal=id; }
+  });
+  var linea = principal ? '<section class="card fire-card '+(mejorH.cur?fireLevel(mejorH.cur).tone:"off")+'">'+streakTimeline(principal)+'</section>' : "";
+  var hitos = mejorH ? milestonesCard(mejorH.best) : "";
+  var pasadas = principal ? pastRunsCard(principal) : "";
+  document.getElementById("view-rachas").innerHTML=fireHero()+linea+html+hitos+pasadas+top;
   bindRachas();
 }
 

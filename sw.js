@@ -1,6 +1,6 @@
 /* Service worker — cache del app shell para que funcione offline.
    Subí el número de CACHE cada vez que cambies algún archivo para forzar la actualización. */
-const CACHE = "estabilidad-v8";
+const CACHE = "estabilidad-v9";
 const ASSETS = [
   "./",
   "./index.html",

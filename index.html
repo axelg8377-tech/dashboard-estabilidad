@@ -25,8 +25,28 @@
   --accent:#9B8FC7;
   --accent-2:#C7B8E0;
   --text:#ECE9F2;
-  --muted:rgba(236,233,242,.58);
-  --muted-2:rgba(236,233,242,.34);
+  --muted:rgba(236,233,242,.66);
+  /* estaba en .34 sobre el fondo: no llegaba a 4.5:1 y se usa en todas las notas */
+  --muted-2:rgba(236,233,242,.50);
+
+  /* ---- los dos climas ----
+     Calma: lo que mide cómo estás. Frío, luz difusa, aire, bordes blandos.
+     Impulso: lo que registra cuánto hiciste. Cálido, luz direccional desde la
+     izquierda, compacto y sólido. La diferencia se lee antes que el texto. */
+  --calm:#9B8FC7;
+  --calm-2:#C7B8E0;
+  --calm-surface:rgba(155,143,199,.05);
+  --calm-border:rgba(199,184,224,.13);
+  --drive:#E0913F;
+  --drive-2:#F2B872;
+  --drive-surface:rgba(224,145,63,.055);
+  --drive-border:rgba(224,145,63,.20);
+  --noise-tint:rgba(236,233,242,.03);
+
+  /* series de datos — generadas en OKLCH dentro de la banda del modo oscuro y
+     validadas: pasan banda de luminosidad, piso de croma, separación para
+     daltonismo (ΔE 8.5 deutan) y contraste contra la superficie. */
+  --d1:#8F6EDB; --d2:#C97409; --d3:#12A195; --d4:#DD435D; --d5:#3778D7; --d6:#47A83E;
   --st-green:#6E9E7E;
   --st-yellow:#C6AE76;
   --st-orange:#C08A5E;
@@ -78,6 +98,47 @@ body{
 .card:hover{border-color:var(--border-2)}
 .card-head{display:flex;align-items:center;gap:11px;margin-bottom:14px}
 .card-head .ic{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:10px;background:var(--surface-2);font-size:17px}
+.card-head .ic svg{width:19px;height:19px;fill:none;stroke:var(--calm-2);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* ============ los dos climas ============ */
+.sec{position:relative;transition:border-color .4s var(--ease),background .4s var(--ease)}
+.sec .card-head{width:100%;background:none;border:none;padding:0;margin:0;font-family:inherit;
+  color:inherit;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent}
+.sec .card-head h2{flex:0 1 auto;min-width:0;line-height:1.25;text-wrap:balance}
+.sec-sum{margin-left:auto;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;flex:0 0 auto}
+/* plegada muestra "abrir" (▾), abierta muestra "cerrar" (▴) */
+.sec-chev{width:9px;height:9px;flex:0 0 9px;border-right:1.7px solid var(--muted-2);border-bottom:1.7px solid var(--muted-2);
+  transform:rotate(-135deg) translate(-3px,-3px);transition:transform .32s var(--ease);margin-left:2px}
+.sec.collapsed .sec-chev{transform:rotate(45deg) translate(-2px,-2px)}
+.sec-body{display:grid;grid-template-rows:1fr;transition:grid-template-rows .38s var(--ease),opacity .28s var(--ease),margin-top .38s var(--ease);margin-top:14px}
+.sec-inner{overflow:hidden;min-height:0}
+.sec.collapsed .sec-body{grid-template-rows:0fr;opacity:0;margin-top:0;pointer-events:none}
+.sec-inner>.sec-note{margin:0 0 12px}
+.sec-note{font-size:12.5px;line-height:1.5}
+
+/* calma — el default: frío, difuso, con aire */
+.sec.dom-calm{background:var(--calm-surface);border-color:var(--calm-border);padding:18px 18px 20px}
+.sec.dom-calm .card-head .ic{background:linear-gradient(145deg,rgba(155,143,199,.20),rgba(199,184,224,.06))}
+
+/* impulso — cálido, compacto, con un carril de luz a la izquierda */
+.sec.dom-drive{background:var(--drive-surface);border-color:var(--drive-border);
+  border-radius:var(--r-md);padding:15px 16px 16px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  box-shadow:0 14px 34px -22px rgba(0,0,0,.75)}
+.sec.dom-drive::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:2px;border-radius:2px;
+  background:linear-gradient(180deg,var(--drive-2),rgba(224,145,63,.05))}
+.sec.dom-drive .card-head .ic{background:linear-gradient(145deg,rgba(224,145,63,.22),rgba(242,184,114,.05));border-radius:8px}
+.sec.dom-drive .card-head .ic svg{stroke:var(--drive-2)}
+.sec.dom-drive .item{padding:9px 4px;border-bottom-color:rgba(224,145,63,.09)}
+.sec.dom-drive .check .box{border-radius:7px;border-color:rgba(224,145,63,.34)}
+.sec.dom-drive input[type=checkbox]:checked+.box{background:linear-gradient(135deg,var(--drive),var(--drive-2));border-color:transparent}
+.sec.dom-drive .item.on .lbl,.sec.dom-drive .check input:checked~.lbl{color:var(--text)}
+.dom-tag{font-size:10px;letter-spacing:.4px;text-transform:uppercase;color:var(--drive-2);
+  background:rgba(224,145,63,.12);border:1px solid rgba(224,145,63,.22);padding:3px 7px;border-radius:6px;flex:0 0 auto}
+
+/* ruido — ni cálido ni frío: apagado a propósito, no compite */
+.sec.dom-noise{background:var(--noise-tint);border-color:rgba(236,233,242,.09)}
+.sec.dom-noise .card-head .ic{background:rgba(236,233,242,.06)}
+.sec.dom-noise .card-head .ic svg{stroke:var(--muted)}
 .card-head h2{font-size:15px;font-weight:600;letter-spacing:.3px}
 .card-head .sub{margin-left:auto;font-size:12px;color:var(--muted-2)}
 
@@ -152,10 +213,34 @@ select:focus{outline:none;border-color:var(--accent)}
 .noise-min span{font-size:11.5px;color:var(--muted-2)}
 
 /* sliders */
-.slider{padding:13px 4px}
-.slider .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}
-.slider .top .name{font-size:14px;color:var(--muted)}
-.slider .top .val{font-size:16px;font-weight:600;color:var(--accent-2);font-variant-numeric:tabular-nums}
+/* ============ escala 1–10 ============ */
+.scale{padding:14px 2px 10px;border-bottom:1px solid rgba(199,184,224,.07)}
+.scale:last-child{border-bottom:none}
+.scale.compact{padding:14px 0 2px;border-bottom:none}
+.scale-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}
+.scale-name{font-size:14px;color:var(--muted)}
+.scale-val{font-size:19px;font-weight:600;color:var(--accent-2);line-height:1}
+.scale-val small{font-size:11px;font-weight:400;color:var(--muted-2);margin-left:1px}
+.scale.empty .scale-val{color:var(--muted-2);font-size:17px}
+/* pan-y: el gesto vertical le queda al scroll de la página, no al control */
+.scale-track{display:flex;gap:3px;touch-action:pan-y;border-radius:12px;padding:2px;
+  outline:none;transition:box-shadow .2s var(--ease)}
+.scale-track:focus-visible{box-shadow:0 0 0 2px var(--accent)}
+.sc{flex:1;min-width:0;height:44px;background:none;border:none;padding:0;cursor:pointer;
+  display:grid;place-items:end center;-webkit-tap-highlight-color:transparent}
+.sc i{display:block;width:100%;height:16px;border-radius:5px;background:rgba(199,184,224,.11);
+  transition:height .26s var(--ease),background .26s var(--ease),transform .26s var(--ease)}
+.sc.on i{height:26px;background:linear-gradient(180deg,var(--accent-2),var(--accent))}
+.sc.tip i{height:34px;box-shadow:0 5px 16px -6px rgba(155,143,199,.9)}
+.sc:hover i{background:rgba(199,184,224,.2)}
+.sc.on:hover i{background:linear-gradient(180deg,var(--accent-2),var(--accent))}
+.sc:active i{transform:scaleY(1.08)}
+.scale-foot{display:flex;justify-content:space-between;align-items:center;min-height:17px;margin-top:7px}
+.scale-hint{font-size:11.5px;color:var(--muted-2);font-style:italic}
+.scale-undo{background:none;border:none;font-family:inherit;font-size:11.5px;color:var(--accent-2);
+  cursor:pointer;padding:2px 6px;border-radius:6px;transition:.2s}
+.scale-undo:hover{background:rgba(155,143,199,.14)}
+.scale-undo[hidden]{display:none}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;
   background:linear-gradient(90deg,var(--accent),var(--accent-2)) no-repeat;cursor:pointer}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;
@@ -216,32 +301,146 @@ input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:tran
 .cal-legend .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 
 /* ============ charts ============ */
-.chart{margin-bottom:6px}
-.chart .ctitle{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}
-.chart .ctitle .t{font-size:13.5px;font-weight:500}
-.chart .ctitle .v{font-size:12px;color:var(--muted-2)}
-.chart svg{width:100%;height:auto;display:block;overflow:visible}
-.chart .empty-note{font-size:12.5px;color:var(--muted-2);padding:18px 4px;text-align:center}
-.cline{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;
+.range-row{display:flex;gap:7px;margin-bottom:14px}
+.range-row .chip{flex:1;text-align:center;padding:9px 4px;font-size:12.5px}
+.chart-card{padding:16px 14px 12px}
+.ch-head{margin-bottom:6px;padding:0 4px}
+.ch-t{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.ch-tag{font-size:9.5px;letter-spacing:.4px;text-transform:uppercase;color:var(--drive-2);
+  background:rgba(224,145,63,.12);border:1px solid rgba(224,145,63,.2);padding:2px 6px;border-radius:5px}
+.ch-hero{display:flex;align-items:baseline;gap:11px;flex-wrap:wrap;margin-top:5px}
+.ch-big{font-size:30px;font-weight:600;color:var(--text);line-height:1.05;letter-spacing:-.6px}
+.ch-big small{font-size:13px;font-weight:400;color:var(--muted-2);margin-left:2px;letter-spacing:0}
+.ch-when{font-size:11px;color:var(--muted-2);letter-spacing:.2px}
+.ch-delta{font-size:11.5px;font-weight:500;display:inline-flex;align-items:baseline;gap:4px}
+.ch-delta em{font-style:normal;font-weight:400;color:var(--muted-2);font-size:11px}
+.ch-delta.up{color:#7FBF95} .ch-delta.down{color:#D08F8F} .ch-delta.flat{color:var(--muted-2)}
+.chart{margin:4px 0 2px;position:relative}
+.chart svg{width:100%;height:auto;display:block;overflow:visible;touch-action:pan-y}
+.ch-tip{position:absolute;top:2px;transform:translateX(-50%);pointer-events:none;
+  background:rgba(20,18,28,.97);border:1px solid var(--border-2);border-radius:9px;padding:6px 10px;
+  display:flex;flex-direction:column;gap:1px;white-space:nowrap;box-shadow:0 10px 26px -12px rgba(0,0,0,.9);z-index:2}
+.ch-tip[hidden]{display:none}
+.ch-tip b{font-size:14px;color:var(--text);font-weight:600}
+.ch-tip span{font-size:10.5px;color:var(--muted-2)}
+.ch-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;
+  font-size:11.5px;color:var(--muted-2);padding:4px 4px 0;border-top:1px solid rgba(199,184,224,.07);margin-top:8px;padding-top:9px}
+.ch-table-btn{background:none;border:none;color:var(--accent-2);font-family:inherit;font-size:11.5px;
+  cursor:pointer;padding:4px 6px;border-radius:6px;transition:.2s;flex:0 0 auto}
+.ch-table-btn:hover{background:rgba(155,143,199,.14)}
+.ch-table{margin-top:8px;max-height:220px;overflow:auto}
+.ch-table table{width:100%;border-collapse:collapse;font-size:12px}
+.ch-table th{text-align:left;color:var(--muted-2);font-weight:500;padding:5px 6px;position:sticky;top:0;background:var(--surface-solid)}
+.ch-table td{padding:5px 6px;border-top:1px solid rgba(199,184,224,.07);color:var(--muted);font-variant-numeric:tabular-nums}
+.ch-table td:last-child{text-align:right;color:var(--text)}
+.cline{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;
   animation:draw 1.1s var(--ease) forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
-.cdot{opacity:0;animation:fadeIn .4s var(--ease) forwards;animation-delay:.9s}
+.cdot{opacity:0;animation:fadeIn .4s var(--ease) forwards;animation-delay:.9s;stroke:var(--bg2);stroke-width:2}
 @keyframes fadeIn{to{opacity:1}}
 .cbar{transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);animation:grow .7s var(--ease) forwards}
 @keyframes grow{to{transform:scaleY(1)}}
-.cbase{stroke:rgba(199,184,224,.12);stroke-width:1}
-.cgrid{stroke:rgba(199,184,224,.06);stroke-width:1;stroke-dasharray:2 4}
-.carea{opacity:0;animation:fadeIn .9s var(--ease) forwards;animation-delay:.5s}
+/* grilla sólida y de un solo paso sobre la superficie: el punteado se lee como
+   "umbral" o "proyección" cuando en realidad es solo una guía de lectura */
+.cgrid{stroke:rgba(199,184,224,.10);stroke-width:1}
+.cax{fill:var(--muted-2);font-size:9.5px;font-variant-numeric:tabular-nums}
+.ccross{stroke:var(--accent-2);stroke-width:1;opacity:0;transition:opacity .12s}
+/* el área es un lavado, no un bloque: la animación tiene que terminar en .10,
+   no en 1, o tapa la mitad del gráfico con color saturado */
+.carea{opacity:0;animation:areaIn .9s var(--ease) forwards;animation-delay:.45s}
+@keyframes areaIn{to{opacity:.10}}
+
+/* barras chicas de apoyo (Descubrí) */
+.mini-t{font-size:12px;color:var(--muted);font-weight:500;margin:20px 0 10px}
+.bars-mini{display:flex;align-items:flex-end;gap:3px;height:84px}
+.bm-col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%}
+.bm-track{flex:1;width:100%;display:flex;align-items:flex-end;border-radius:5px;background:rgba(199,184,224,.055)}
+.bm-fill{width:100%;border-radius:5px;transition:height .6s var(--ease)}
+.bm-lab{font-size:9px;color:var(--muted-2);white-space:nowrap}
+.bm-v{display:none}
 .clbl{font-size:9px;fill:var(--muted-2)}
+
+/* ============ el fuego de la racha ============
+   Sube de chispa a fuego intenso con el largo de la racha. Cuando se corta no se
+   apaga: queda brasa. Todo en CSS, sin librerías, y quieto si pedís menos movimiento. */
+.fire-card{padding:20px 18px;overflow:hidden;position:relative}
+.fire{display:flex;align-items:center;gap:18px;position:relative}
+.fire-art{position:relative;width:74px;height:88px;flex:0 0 74px;display:grid;place-items:center}
+.flame{width:58px;height:76px;overflow:visible}
+.fl{transform-origin:32px 62px}
+.fl-out{fill:var(--f-out,#C2601E);opacity:.55;animation:flick 2.6s var(--ease) infinite}
+.fl-mid{fill:var(--f-mid,#E0913F);opacity:.85;animation:flick 1.9s var(--ease) infinite reverse}
+.fl-core{fill:var(--f-core,#F7D98A);animation:flick 1.35s var(--ease) infinite}
+@keyframes flick{
+  0%,100%{transform:scale(1) translateY(0)}
+  35%{transform:scale(1.055,.955) translateY(-1.5px)}
+  70%{transform:scale(.955,1.05) translateY(1px)}
+}
+.fire-art .spark{position:absolute;width:3px;height:3px;border-radius:50%;background:var(--f-mid,#E0913F);
+  opacity:0;bottom:26px;animation:spark 3.4s linear infinite}
+.spark.s1{left:24px;animation-delay:.2s} .spark.s2{left:38px;animation-delay:1.3s} .spark.s3{left:31px;animation-delay:2.4s}
+@keyframes spark{ 0%{opacity:0;transform:translateY(0) scale(.6)} 18%{opacity:.9} 100%{opacity:0;transform:translateY(-46px) scale(.2)} }
+.fire-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.fire-lv{font-size:10.5px;letter-spacing:1.1px;text-transform:uppercase;color:var(--f-mid,#E0913F);font-weight:600}
+.fire-n{font-size:34px;font-weight:600;line-height:1.05;letter-spacing:-1px;color:var(--text)}
+.fire-sub{font-size:12.5px;color:var(--muted);line-height:1.4}
+.fire-best{font-size:11px;color:var(--muted-2);margin-top:5px}
+.fire-best.record{color:var(--f-core,#F7D98A)}
+/* la intensidad del fuego es el largo de la racha */
+.fire.l1{--f-out:#8A5A32;--f-mid:#C2803F;--f-core:#E8C98A}
+.fire.l1 .flame{width:40px;height:54px} .fire.l1 .fire-n{font-size:28px}
+.fire.l2{--f-out:#B75F22;--f-mid:#E0913F;--f-core:#F7D98A}
+.fire.l2 .flame{width:50px;height:66px}
+.fire.l3{--f-out:#D8571A;--f-mid:#F2932F;--f-core:#FFE9A8}
+.fire.l3 .fire-art::after{content:"";position:absolute;inset:-14px;border-radius:50%;
+  background:radial-gradient(circle,rgba(242,147,47,.22),transparent 68%);animation:breathe 3.4s var(--ease) infinite}
+.fire.l4{--f-out:#E8460F;--f-mid:#FF9E2C;--f-core:#FFF6DC}
+.fire.l4 .flame{width:66px;height:84px}
+.fire.l4 .fire-art::after{content:"";position:absolute;inset:-20px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,158,44,.30),transparent 70%);animation:breathe 2.6s var(--ease) infinite}
+.fire.l4 .fire-n{font-size:40px}
+.fire.l4 .fire-lv{color:var(--f-core)}
+@keyframes breathe{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.14);opacity:1}}
+/* brasa: la racha se cortó. Baja el brillo, no aparece un cero ni un rojo de alarma */
+.fire.ember{--f-out:#4A3730;--f-mid:#8A5A4A;--f-core:#C08A5E}
+.fire.ember .flame{width:40px;height:52px;opacity:.75}
+.fire.ember .fl{animation-duration:5.5s}
+.fire.ember .spark{animation-duration:6s;opacity:.5}
+.fire.ember .fire-n{font-size:26px;color:var(--muted)}
+.fire.off{--f-out:#2E2A38;--f-mid:#4A4458;--f-core:#6A6280}
+.fire.off .flame{opacity:.5;width:40px;height:52px}
+.fire.off .spark{display:none}
+.fire.off .fire-n{font-size:24px;color:var(--muted)}
+/* la racha vive pero hoy todavía no cumpliste: el fuego respira más bajo.
+   Es un recordatorio, no una amenaza: sin rojo, sin cuenta regresiva. */
+.fire.pending .flame{opacity:.62}
+.fire.pending .fire-sub{color:var(--f-mid)}
 
 /* ============ streaks ============ */
 .streak-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .streak{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:15px 15px;transition:.3s var(--ease)}
 .streak:hover{border-color:var(--border-2);transform:translateY(-2px)}
-.streak .em{font-size:20px}
+.streak .em{font-size:20px;height:22px;display:flex;align-items:center}
+.streak .em svg{width:19px;height:19px;fill:none;stroke:var(--muted-2);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.streak.l1 .em svg{stroke:#C2803F} .streak.l2 .em svg{stroke:#E0913F;fill:rgba(224,145,63,.14)}
+.streak.l3 .em svg{stroke:#F2932F;fill:rgba(242,147,47,.22)} .streak.l4 .em svg{stroke:#FF9E2C;fill:rgba(255,158,44,.32)}
 .streak .big{font-size:27px;font-weight:600;margin-top:6px;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
 .streak .big small{font-size:13px;color:var(--muted);font-weight:400;margin-left:3px}
 .streak .lab{font-size:12px;color:var(--muted);margin-top:2px}
+/* una racha de 0 no puede verse igual que una de 20 */
+.streak.zero{opacity:.52;background:none}
+.streak.zero .big{color:var(--muted-2)}
+.streak.l1{border-color:rgba(194,128,63,.22)}
+.streak.l2{border-color:rgba(224,145,63,.30);background:linear-gradient(160deg,rgba(224,145,63,.07),transparent 70%)}
+.streak.l3{border-color:rgba(242,147,47,.42);background:linear-gradient(160deg,rgba(242,147,47,.12),transparent 72%)}
+.streak.l4{border-color:rgba(255,158,44,.55);background:linear-gradient(160deg,rgba(255,158,44,.18),transparent 74%);
+  box-shadow:0 12px 30px -18px rgba(255,158,44,.65)}
+.streak.l3 .big,.streak.l4 .big{color:#FFCF8A}
+.st-best{font-size:10.5px;color:var(--muted-2);margin-top:6px}
+.cons-h{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin:16px 0 10px;font-weight:600}
+.cons-h:first-of-type{margin-top:0}
+.cons-h.soft{color:var(--drive-2)}
+.cons-rest[hidden]{display:none}
 
 /* ============ reporte semanal ============ */
 .card.report{background:linear-gradient(135deg,rgba(155,143,199,.13),rgba(199,184,224,.04));border-color:var(--border-2)}
@@ -281,16 +480,48 @@ input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:tran
   border-radius:var(--r-sm);padding:11px 14px;font-size:14.5px;font-family:inherit;transition:.25s}
 .field input:focus{outline:none;border-color:var(--accent);background:var(--surface-2)}
 .field .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.btn{background:var(--surface-2);border:1px solid var(--border);color:var(--text);border-radius:var(--r-sm);
-  padding:11px 16px;font-size:13.5px;font-family:inherit;cursor:pointer;transition:.25s;font-weight:500}
-.btn:hover{border-color:var(--border-2);background:var(--surface)}
-.btn.danger:hover{border-color:var(--st-red);color:#e0a5a5}
+/* ============ botones ============
+   Tres cosas hacen que un botón se sienta caro: que responda antes de los 100 ms,
+   que la presión se vea (baja y se achica, no cambia de layout) y que el brillo
+   siga al dedo. Nada de esto mueve nada alrededor. */
+.btn{position:relative;overflow:hidden;background:var(--surface-2);border:1px solid var(--border);
+  color:var(--text);border-radius:var(--r-sm);padding:12px 17px;font-size:13.5px;font-family:inherit;
+  cursor:pointer;font-weight:500;min-height:44px;
+  transition:transform .16s var(--ease),border-color .22s var(--ease),background .22s var(--ease),box-shadow .22s var(--ease)}
+.btn::after{content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;
+  background:radial-gradient(160px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.13),transparent 62%);
+  transition:opacity .3s var(--ease);pointer-events:none}
+.btn:hover{border-color:var(--border-2);background:var(--surface);transform:translateY(-1px);
+  box-shadow:0 10px 24px -16px rgba(0,0,0,.9)}
+.btn:hover::after{opacity:1}
+.btn:active{transform:translateY(0) scale(.975);box-shadow:none;transition-duration:.08s}
+.btn:focus-visible{outline:none;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
+.btn:disabled{opacity:.45;cursor:default;transform:none;box-shadow:none}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#151220;
+  border-color:transparent;font-weight:600;box-shadow:0 10px 26px -14px rgba(155,143,199,.85)}
+.btn-primary:hover{background:linear-gradient(135deg,var(--accent-2),var(--accent));
+  box-shadow:0 14px 32px -14px rgba(155,143,199,.95)}
+.btn.danger:hover{border-color:var(--st-red);color:#e6b3b3}
+/* onda que sale del punto exacto donde tocaste */
+.btn-ink{position:absolute;border-radius:50%;transform:translate(-50%,-50%) scale(0);
+  background:radial-gradient(circle,rgba(255,255,255,.30),transparent 68%);
+  pointer-events:none;animation:btnInk .55s var(--ease) forwards}
+@keyframes btnInk{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
 .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
 .about{font-size:12px;color:var(--muted-2);margin-top:18px;line-height:1.6;text-align:center}
 
 /* editor de hábitos */
 .ed-sec{margin-bottom:18px}
 .ed-sech{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:9px;display:flex;gap:7px;align-items:center}
+.ed-secic{width:20px;height:20px;display:grid;place-items:center;flex:0 0 20px}
+.ed-secic svg{width:15px;height:15px;fill:none;stroke:var(--muted);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ed-sect{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ed-secdom{font-size:9px;letter-spacing:.4px;padding:2px 6px;border-radius:5px;text-transform:none;flex:0 0 auto}
+.ed-secdom.dom-calm{color:var(--calm-2);background:rgba(155,143,199,.13)}
+.ed-secdom.dom-drive{color:var(--drive-2);background:rgba(224,145,63,.13)}
+.ed-secdom.dom-noise{color:var(--muted);background:rgba(236,233,242,.07)}
+.ed-sec.sec-off{opacity:.55}
+.ed-hidden-note{font-size:11.5px;color:var(--muted-2);font-style:italic;padding:2px 2px 6px}
 .ed-item{display:flex;align-items:center;gap:7px;margin-bottom:7px}
 .ed-label{flex:1;min-width:0;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:9px;padding:9px 11px;font-size:13.5px;font-family:inherit;transition:.2s}
 .ed-label:focus{outline:none;border-color:var(--accent);background:var(--surface-2)}
@@ -475,6 +706,21 @@ input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:tran
 .mom-title{font-size:15px}
 .mom-card .rep-del{top:10px;right:10px}
 .mom-card .mom-title{padding-right:34px}
+/* momento ya anotado: una línea, no un formulario */
+.mom-done{padding:0;background:rgba(0,0,0,.13)}
+.mom-open{display:flex;flex-direction:column;gap:5px;width:100%;text-align:left;background:none;border:none;
+  font-family:inherit;color:inherit;padding:13px 40px 13px 14px;cursor:pointer;border-radius:var(--r-md);transition:.22s var(--ease)}
+.mom-open:hover{background:rgba(199,184,224,.05)}
+.mom-c-t{font-size:14.5px;color:var(--text);line-height:1.35}
+.mom-c-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mom-c-cat{font-size:11.5px;color:var(--muted)}
+.mom-c-int{font-size:11.5px;color:var(--accent-2);font-weight:600;font-variant-numeric:tabular-nums}
+.mom-c-int i{font-style:normal;font-weight:400;color:var(--muted-2)}
+.mom-c-d{font-size:12px;color:var(--muted-2);line-height:1.45}
+.mom-listo{width:100%;margin-top:14px;background:rgba(155,143,199,.14);border:1px solid var(--border-2);
+  color:var(--accent-2);border-radius:var(--r-sm);padding:10px;font-size:13px;font-family:inherit;
+  cursor:pointer;min-height:44px;transition:.22s var(--ease)}
+.mom-listo:hover{background:rgba(155,143,199,.22)}
 .mom-desc-add{background:none;border:none;color:var(--muted-2);font-size:12.5px;font-family:inherit;
   cursor:pointer;padding:9px 2px 0;transition:.2s}
 .mom-desc-add:hover{color:var(--accent-2)}
@@ -524,6 +770,9 @@ input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:tran
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.001s!important;transition-duration:.12s!important}
   .cline{stroke-dashoffset:0}
+  .fl,.spark,.fire-art::after{animation:none!important}
+  .spark{opacity:0!important}
+  .sec-body{transition:none}
 }
 </style>
 </head>
@@ -583,22 +832,55 @@ var MOM_CAT_EMOJI = { "Naturaleza":"🌿","Trabajo":"💻","Estudio":"📚","Eje
 var WAIT_KINDS = ["Pantalla","Comida","Compra","Responder","Terminarlo ya","Otro"];
 var WAIT_KIND_EMOJI = { "Pantalla":"📱","Comida":"🍽️","Compra":"🛒","Responder":"💬","Terminarlo ya":"⚡","Otro":"🌀" };
 
+/* Iconos de trazo propios. Los emojis dependen de la fuente del sistema, cambian de
+   forma entre plataformas y no se pueden teñir ni animar con el resto de la interfaz. */
+var ICONS = {
+  amanecer:'<path d="M12 4v3M5.6 7.6l2.1 2.1M18.4 7.6l-2.1 2.1M3 17h18M6 17a6 6 0 0 1 12 0"/>',
+  cuerpo:  '<path d="M3 15c2.4 0 2.4-6 4.8-6s2.4 6 4.8 6 2.4-6 4.8-6 2.4 6 3.6 6"/>',
+  mente:   '<path d="M12 3.5c-3.3 0-6 2.6-6 5.8 0 2.2 1.2 3.7 2.2 4.8.6.7.9 1.2.9 2v.6h5.8v-.6c0-.8.3-1.3.9-2 1-1.1 2.2-2.6 2.2-4.8 0-3.2-2.7-5.8-6-5.8zM9.9 20.5h4.2"/>',
+  flujo:   '<path d="M3 9c2.5-2.4 4.2-2.4 6.6 0s4.1 2.4 6.6 0 4.2-2.4 5.8-.6M3 15.5c2.5-2.4 4.2-2.4 6.6 0s4.1 2.4 6.6 0 4.2-2.4 5.8-.6"/>',
+  foco:    '<circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="3.6"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/>',
+  senal:   '<path d="M4 10.5v3a1.5 1.5 0 0 0 1.5 1.5H8l5 3.6V5.4L8 9H5.5A1.5 1.5 0 0 0 4 10.5zM16.5 9.4a3.6 3.6 0 0 1 0 5.2M19 6.9a7.2 7.2 0 0 1 0 10.2"/>',
+  ruido:   '<path d="M4 10.5v3a1.5 1.5 0 0 0 1.5 1.5H8l5 3.6V5.4L8 9H5.5A1.5 1.5 0 0 0 4 10.5zM17 10l4 4M21 10l-4 4"/>',
+  espera:  '<path d="M7 3h10M7 21h10M8 3v3.2c0 2.3 4 3.4 4 5.8s-4 3.5-4 5.8V21M16 3v3.2c0 2.3-4 3.4-4 5.8s4 3.5 4 5.8V21"/>',
+  pulso:   '<path d="M2.5 12h4l2-5 3.4 10L15 12h6.5"/>',
+  disfrute:'<circle cx="12" cy="11" r="3.4"/><path d="M12 3.2v1.8M12 17v1.8M4.8 11H3M21 11h-1.8M6.9 5.9 5.6 4.6M18.4 4.6l-1.3 1.3M6.9 16.1l-1.3 1.3M18.4 17.4l-1.3-1.3"/>',
+  escribir:'<path d="M4 20.5l1-4L16.3 5.2a2 2 0 0 1 2.8 0l.7.7a2 2 0 0 1 0 2.8L8.5 19.9l-4.5.6zM14.8 6.8l3 3"/>',
+  victoria:'<path d="M7 4h10v4.5a5 5 0 0 1-10 0zM7 5.5H4.5V7A3.5 3.5 0 0 0 7 10.3M17 5.5h2.5V7A3.5 3.5 0 0 1 17 10.3M9.6 13.4 9 20h6l-.6-6.6"/>',
+  fuego:   '<path d="M12 3c1.7 6.4 8.4 9.3 8.4 16.1A8.4 8.4 0 0 1 12 21a8.4 8.4 0 0 1-8.4-8.4C3.6 9.3 6 7 8.2 4.8c.4 2.6 1.3 4.2 2.6 4.2C10.8 6.6 10.8 4.6 12 3z"/>',
+  corazon: '<path d="M12 20.2S3.8 15.3 3.8 9.6A4.6 4.6 0 0 1 12 6.9a4.6 4.6 0 0 1 8.2 2.7c0 5.7-8.2 10.6-8.2 10.6z"/>',
+  reporte: '<path d="M6 3h9l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM15 3v4h4M8.5 12.5h7M8.5 16.5h4.5"/>',
+  lupa:    '<circle cx="10.8" cy="10.8" r="6.4"/><path d="M15.6 15.6 21 21"/>',
+  recuerdo:'<path d="M20.5 12.4c0 4-3.8 7.2-8.5 7.2a10 10 0 0 1-2.6-.3L4.5 21l1.2-3.6a6.8 6.8 0 0 1-2.2-5c0-4 3.8-7.2 8.5-7.2s8.5 3.2 8.5 7.2z"/>',
+  calendario:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.4"/><path d="M3.5 9.6h17M8.4 3v3.6M15.6 3v3.6"/>',
+  brujula: '<circle cx="12" cy="12" r="8.6"/><path d="M15.2 8.8 13.6 13.6 8.8 15.2l1.6-4.8z"/>'
+};
+function iconSVG(k){
+  var p=ICONS[k];
+  if(!p) return '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/></svg>';
+  return '<svg viewBox="0 0 24 24">'+p+'</svg>';
+}
+
+/* dominio de cada sección — de acá sale el clima visual.
+   calm  = lo que mide cómo estás (puntúa)
+   drive = lo que registra cuánto hiciste (NO puntúa)
+   noise = lo que te desestabiliza (resta) */
 var DEFAULT_SCHEMA = [
-  { id:"fundamentos", title:"Fundamentos", icon:"🌅", items:[
+  { id:"fundamentos", title:"Fundamentos", icon:"amanecer", domain:"calm", items:[
     { id:"dormir",   type:"check", label:"Dormí antes de mi hora objetivo", score:"pos", hint:"dormir" },
     { id:"levantar", type:"check", label:"Me levanté antes de mi hora objetivo", score:"pos", hint:"despertar" },
     { id:"no_cel",   type:"check", label:"No usé el celular la primera hora del día", score:"pos" },
     { id:"agua",     type:"check", label:"Tomé agua al despertar", score:"pos" },
     { id:"desayune", type:"check", label:"Desayuné", score:"pos" },
   ]},
-  { id:"cuerpo", title:"Cuerpo", icon:"🏃", items:[
+  { id:"cuerpo", title:"Cuerpo", icon:"cuerpo", domain:"calm", items:[
     { id:"corri",    type:"check", label:"Corrí", score:"pos", km:true },
     { id:"camine",   type:"check", label:"Caminé", score:"pos", km:true },
     { id:"estire",   type:"check", label:"Estiré", score:"pos" },
     { id:"comi_sano",type:"check", label:"Comí relativamente sano", score:"pos" },
     { id:"siesta",   type:"check", label:"Dormí una siesta menor a 30 minutos", opt:true },
   ]},
-  { id:"mente", title:"Mente", icon:"🧠", items:[
+  { id:"mente", title:"Mente", icon:"mente", domain:"calm", items:[
     { id:"lei",     type:"check_num", label:"Leí", score:"pos", unit:"páginas", target:"paginasObjetivo" },
     { id:"diario",  type:"check", label:"Escribí en mi diario", score:"pos" },
     { id:"medite",  type:"check_num", label:"Medité", score:"pos", unit:"min", target:"minMeditacion" },
@@ -606,17 +888,17 @@ var DEFAULT_SCHEMA = [
     { id:"sobrepensamiento", type:"select", label:"Nivel de sobrepensamiento", score:"mental",
       opts:["Excelente","Bien","Regular","Mal","Muy mal"], placeholder:"¿Cómo estuvo tu cabeza?" },
   ]},
-  { id:"flujo", title:"Estado de flujo", icon:"🌊", kind:"flow",
+  { id:"flujo", title:"Estado de flujo", icon:"flujo", domain:"calm", kind:"flow",
     note:"El foco mide concentración. Esto mide presencia: los ratos en que la actividad te absorbió y te olvidaste del reloj. No puntúa, se descubre.", items:[
     { id:"flow", type:"flow", label:"¿Hoy experimenté algún momento de flow?" },
   ]},
-  { id:"trabajo", title:"Trabajo profundo", icon:"🎯", note:"Se registra, pero no toca tu estabilidad. Trabajás sin presión.", items:[
+  { id:"trabajo", title:"Trabajo profundo", icon:"foco", domain:"drive", note:"Se registra, pero no toca tu estabilidad. Trabajás sin presión.", items:[
     { id:"tarea",     type:"check_text", label:"Trabajé en una tarea importante", placeholder:"¿En qué?" },
     { id:"no_cambie", type:"check", label:"No cambié de proyecto" },
     { id:"sin_redes", type:"check_num", label:"Trabajé sin redes", unit:"min", target:"minTrabajo" },
     { id:"resolvi",   type:"check_text", label:"Resolví un problema importante", placeholder:"¿Cuál?" },
   ]},
-  { id:"marketing", title:"Marketing", icon:"📣", items:[
+  { id:"marketing", title:"Marketing", icon:"senal", domain:"drive", items:[
     { id:"prep_cont",  type:"check", label:"Preparé contenido" },
     { id:"pub_cont",   type:"check", label:"Publiqué contenido" },
     { id:"reel",       type:"check", label:"Grabé un reel" },
@@ -624,33 +906,33 @@ var DEFAULT_SCHEMA = [
     { id:"contacte",   type:"check", label:"Contacté posibles clientes" },
     { id:"marca",      type:"check", label:"Mejoré mi marca" },
   ]},
-  { id:"ruido", title:"Ruido", icon:"📵", note:"Acá entendés qué te desestabiliza. Sin culpa, solo registro.", items:[
+  { id:"ruido", title:"Ruido", icon:"ruido", domain:"noise", note:"Acá entendés qué te desestabiliza. Sin culpa, solo registro.", items:[
     { id:"instagram", type:"select", label:"Instagram", score:"noise", opts:NOISE_OPTS },
     { id:"youtube",   type:"select", label:"YouTube",   score:"noise", opts:NOISE_OPTS },
     { id:"kick",      type:"select", label:"Kick",      score:"noise", opts:NOISE_OPTS },
     { id:"porno",     type:"toggle", label:"Pornografía", score:"noise" },
   ]},
-  { id:"espera", title:"Algo que esperé", icon:"⏳", kind:"wait",
+  { id:"espera", title:"Algo que esperé", icon:"espera", domain:"calm", kind:"wait",
     note:"El ruido de arriba es el impulso que cediste. Esto es el que sostuviste. No mide abstinencia: mide tolerancia a la espera.", items:[
     { id:"wait", type:"wait", label:"¿Qué decidiste no resolver ya?" },
   ]},
-  { id:"estado", title:"Estado del día", icon:"〰️", items:[
+  { id:"estado", title:"Estado del día", icon:"pulso", domain:"calm", items:[
     { id:"ansiedad",     type:"slider", label:"Ansiedad" },
     { id:"energia",      type:"slider", label:"Energía" },
     { id:"animo",        type:"slider", label:"Estado de ánimo" },
     { id:"sueno",        type:"slider", label:"Calidad del sueño" },
     { id:"concentracion",type:"slider", label:"Nivel de concentración" },
   ]},
-  { id:"momentos", title:"Momentos que disfruté hoy", icon:"🌤️", kind:"moments",
+  { id:"momentos", title:"Momentos que disfruté hoy", icon:"disfrute", domain:"calm", kind:"moments",
     note:"No importa cuán pequeño haya sido. Si te hizo sentir bien, merece ser recordado.", items:[
     { id:"moments", type:"moments", label:"Momentos" },
   ]},
-  { id:"reflexion", title:"Reflexión", icon:"✍️", kind:"reflect", items:[
+  { id:"reflexion", title:"Reflexión", icon:"escribir", domain:"calm", kind:"reflect", items:[
     { id:"bien",    type:"textarea", label:"¿Qué hice bien hoy?", placeholder:"Aunque sea algo chico…" },
     { id:"mejorar", type:"textarea", label:"¿Qué puedo mejorar mañana?", placeholder:"Sin exigencia. Solo una cosa." },
     { id:"paz",     type:"textarea", label:"¿Qué me dio paz hoy?", placeholder:"Un momento, una persona, un silencio…" },
   ]},
-  { id:"victoria", title:"Victoria del día", icon:"🏆", kind:"victory", items:[
+  { id:"victoria", title:"Victoria del día", icon:"victoria", domain:"calm", kind:"victory", items:[
     { id:"win", type:"victory", label:"Victoria", placeholder:"Una sola victoria. No importa el tamaño." },
   ]},
 ];
@@ -750,7 +1032,7 @@ var LEMA_SUGGESTIONS = [
   "Volvé a lo simple.",
   "Estás acá. Con eso empieza.",
 ];
-var APP_VERSION = "3.0";
+var APP_VERSION = "4.0";
 
 /* ======================================================================
    STORE — LocalStorage
@@ -801,6 +1083,20 @@ function migrateSchema(st, isExisting){
     insertSectionAfter(st.schema, "momentos", "estado");
     st.flags.v3Secciones=true;
   }
+  /* v4: cada sección pasa a tener clima (calm/drive/noise) e icono vectorial.
+     El schema guardado tiene emojis y ningún dominio: se copian de los defaults. */
+  if(!st.flags.v4Clima){
+    st.schema.forEach(function(s){
+      var def=DEFAULT_SCHEMA.filter(function(x){ return x.id===s.id; })[0];
+      if(def){ s.domain=def.domain; s.icon=def.icon; }
+      else if(!s.domain){ s.domain="calm"; s.icon="pulso"; }
+    });
+    st.flags.v4Clima=true;
+  }
+  st.schema.forEach(function(s){
+    if(typeof s.hidden!=="boolean") s.hidden=false;
+    if(!s.domain) s.domain="calm";
+  });
 }
 /* copia una sección de los defaults al schema del usuario, justo después de otra.
    Si la sección de referencia no está (la borró), va al final. */
@@ -983,10 +1279,7 @@ function renderItem(it, d){
       '<span class="lbl">'+esc(it.label)+'</span><select class="js-sel">'+opts2+'</select></div>'+extra+'</div>';
   }
   if(it.type==="slider"){
-    var sv=(v!=null?v:5);
-    return '<div class="slider" data-id="'+it.id+'" data-type="slider">'+
-      '<div class="top"><span class="name">'+esc(it.label)+'</span><span class="val js-sval">'+sv+'</span></div>'+
-      '<input type="range" class="js-range" min="1" max="10" step="1" value="'+sv+'"></div>';
+    return scaleHTML({ label:it.label, val:(v!=null?v:null), attrs:'data-id="'+it.id+'" data-type="slider"' });
   }
   if(it.type==="textarea"){
     return '<label data-none>'+esc(it.label)+'</label>'+
@@ -1008,6 +1301,28 @@ function renderItem(it, d){
    Por eso comparten un repetidor: una sola forma de agregar, borrar y repintar.
    ====================================================================== */
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+
+/* ---- escala 1–10, el único control de intensidad de la app ----
+   Reemplaza al input[type=range], que tenía un track de 6 px y saltaba al punto
+   que tocabas: un roce al hacer scroll reescribía el registro. Acá cada celda es
+   un objetivo de 44 px, el toque es deliberado, el arrastre sigue disponible y el
+   gesto vertical le queda al scroll. Lo usan Estado del día, la intensidad de cada
+   momento y cuánto costó una espera. */
+function scaleHTML(o){
+  var has=(o.val!=null), sv=has?o.val:0, cells="";
+  for(var k=1;k<=10;k++){
+    cells+='<button type="button" class="sc'+(has&&k<=sv?" on":"")+(has&&k===sv?" tip":"")+
+      '" data-v="'+k+'" tabindex="-1" aria-label="'+esc(o.label)+': '+k+' de 10"><i></i></button>';
+  }
+  return '<div class="scale'+(has?"":" empty")+(o.compact?" compact":"")+'" '+(o.attrs||"")+'>'+
+    '<div class="scale-top"><span class="scale-name">'+esc(o.label)+'</span>'+
+      '<span class="scale-val js-sval">'+(has?sv+'<small>/10</small>':"—")+'</span></div>'+
+    '<div class="scale-track js-scale" role="slider" tabindex="0" aria-valuemin="1" aria-valuemax="10"'+
+      (has?' aria-valuenow="'+sv+'"':'')+' aria-label="'+esc(o.label)+'">'+cells+'</div>'+
+    '<div class="scale-foot"><span class="scale-hint">'+(has?"":(o.hint||"sin registrar"))+'</span>'+
+      '<button type="button" class="scale-undo js-scale-undo" hidden>deshacer</button></div>'+
+  '</div>';
+}
 function normKey(s){
   var t=String(s||"").toLowerCase(), out="";
   var from="áàäâãéèëêíìïîóòöôõúùüûñç", to="aaaaaeeeeiiiiooooouuuunc";
@@ -1088,7 +1403,27 @@ function renderMoments(it, v){
 /* qué momentos tienen el detalle abierto. Vive en memoria y no en el dato:
    si se guardara adentro del momento, se iría en el export y en la copia de seguridad. */
 var momDescOpen = {};
+var momEditing = {};
+/* Un momento ya anotado no necesita su formulario abierto: se resume en una línea
+   y se abre al tocarlo. Era el bloque más pesado de la pantalla — 12 chips por
+   momento — y es el que menos se vuelve a editar. */
 function momentHTML(m, i){
+  if(momentHasData(m) && !momEditing[m.id]) return momentCompact(m, i);
+  return momentForm(m, i);
+}
+function momentCompact(m, i){
+  var cat=m.cat||"", em=MOM_CAT_EMOJI[cat]||"";
+  return '<div class="rep-card mom-card mom-done" data-idx="'+i+'">'+
+    '<button type="button" class="mom-open js-mom-edit" aria-label="Editar este momento">'+
+      '<span class="mom-c-t">'+esc(m.t||"(sin título)")+'</span>'+
+      '<span class="mom-c-meta">'+(cat?'<span class="mom-c-cat">'+em+' '+esc(cat)+'</span>':'')+
+        (typeof m.int==="number"?'<span class="mom-c-int">'+m.int+'<i>/10</i></span>':'')+'</span>'+
+      (m.desc&&String(m.desc).trim()?'<span class="mom-c-d">'+esc(m.desc)+'</span>':'')+
+    '</button>'+
+    '<button type="button" class="rep-del js-mom-del" title="Borrar momento">✕</button>'+
+  '</div>';
+}
+function momentForm(m, i){
   var intv = (typeof m.int==="number") ? m.int : 7;
   var showDesc = !!(m.desc && String(m.desc).trim()) || !!momDescOpen[m.id];
   var h='<div class="rep-card mom-card" data-idx="'+i+'">'+
@@ -1100,9 +1435,8 @@ function momentHTML(m, i){
     h+='<button type="button" class="mom-desc-add js-mom-descadd">＋ agregar detalle</button>';
   }
   h+=chipsHTML(MOM_CATS, m.cat||"", "js-mom-cat", MOM_CAT_EMOJI)+
-    '<div class="int-row"><span class="int-lab">Cuánto lo disfruté</span>'+
-      '<span class="int-val js-int-val">'+intv+'</span></div>'+
-    '<input type="range" class="js-mom-int" min="1" max="10" step="1" value="'+intv+'">'+
+    scaleHTML({ label:"Cuánto lo disfruté", val:(typeof m.int==="number"?m.int:null), compact:true, hint:"tocá para puntuar" })+
+    (momentHasData(m)?'<button type="button" class="mom-listo js-mom-done">Listo</button>':'')+
   '</div>';
   return h;
 }
@@ -1115,21 +1449,78 @@ function renderWait(it, v){
     '<textarea class="rich-area js-wait-txt" rows="2" placeholder="No abrí Kick cuando tuve el impulso…">'+esc(w.txt||"")+'</textarea>'+
     '<label class="rich-lab">¿Qué impulso era? <span class="opt-tag">opcional</span></label>'+
     chipsHTML(WAIT_KINDS, w.kind||"", "js-wait-kind", WAIT_KIND_EMOJI)+
-    '<div class="int-row"><span class="int-lab">Cuánto costó esperar</span>'+
-      '<span class="int-val js-hard-val">'+hard+'</span></div>'+
-    '<input type="range" class="js-wait-hard" min="1" max="10" step="1" value="'+hard+'">'+
+    scaleHTML({ label:"Cuánto costó esperar", val:(typeof w.hard==="number"?w.hard:null), compact:true, hint:"tocá si querés puntuarlo" })+
   '</div>';
 }
 
+/* ¿cuánto de esta sección está registrado hoy? Alimenta el resumen de la cabecera,
+   para que una sección plegada siga diciendo algo en vez de esconder información. */
+function sectionProgress(s, d){
+  var tot=0, hechos=0, tocada=false;
+  s.items.forEach(function(it){
+    if(it.hidden) return;
+    if(isCheckable(it)){ tot++; if(isDone(d,it.id)){ hechos++; tocada=true; } }
+    else if(d[it.id]!=null && d[it.id]!=="") tocada=true;
+  });
+  return { tot:tot, hechos:hechos, tocada:tocada };
+}
+function sectionSummary(s, d){
+  var p=sectionProgress(s,d);
+  if(p.tot) return p.hechos+"/"+p.tot;
+  if(s.kind==="moments"){ var n=momentsOf(d).filter(momentHasData).length; return n?(n===1?"1 momento":n+" momentos"):""; }
+  if(s.kind==="flow"){ var f=flowOf(d); return f&&f.lvl?(f.lvl==="si"?"sí":f.lvl==="poco"?"un poco":"no"):""; }
+  if(s.kind==="wait") return hadWait(d)?"anotado":"";
+  if(s.id==="estado"){ var n2=0; s.items.forEach(function(it){ if(!it.hidden && d[it.id]!=null) n2++; }); return n2?n2+"/"+s.items.filter(function(i){return !i.hidden;}).length:""; }
+  return p.tocada?"anotado":"";
+}
+/* Qué se muestra abierto al entrar. La regla es "lo que te falta, a la vista;
+   lo que ya cerraste, resumido": una sección completa no necesita ocupar pantalla,
+   alcanza con que su cabecera diga 5/5. Lo que decidas a mano manda por encima. */
+/* El núcleo del día: lo que puntúa y lo que sentiste. Queda siempre a la vista.
+   Todo lo demás arranca plegado con su resumen en la cabecera y se abre con un
+   toque, que además queda recordado. La app tiene 12 secciones y ~60 campos: el
+   problema nunca fue cuánta información hay, sino cuánta se muestra sin pedirla. */
+var CORE_SECS=["fundamentos","cuerpo","mente","estado"];
+function isCollapsed(s, d){
+  var st=state.config.collapsed||{};
+  if(st[s.id]!=null) return !!st[s.id];
+  if(CORE_SECS.indexOf(s.id)>=0){
+    var p=sectionProgress(s,d);
+    return !!(p.tot && p.hechos===p.tot);          // terminada: se pliega sola con su 5/5
+  }
+  return true;
+}
 function renderSection(s, d){
+  if(s.hidden) return "";
   var body="", any=false;
   s.items.forEach(function(it){ if(it.hidden) return; any=true; body+=renderItem(it,d); });
   if(!any) return "";
-  var cls="card"+(s.kind==="reflect"?" reflect":"")+(s.kind==="victory"?" victory":"");
-  var noteHtml=s.note?'<div class="note" style="margin-top:0;margin-bottom:12px">'+esc(s.note)+'</div>':"";
+  var col=isCollapsed(s,d);
+  var cls="card sec dom-"+(s.domain||"calm")+
+    (s.kind==="reflect"?" reflect":"")+(s.kind==="victory"?" victory":"")+(col?" collapsed":"");
+  var noteHtml=s.note?'<p class="note sec-note">'+esc(s.note)+'</p>':"";
+  var sum=sectionSummary(s,d);
+  var badge = s.domain==="drive" ? '<span class="dom-tag">no puntúa</span>' : "";
   return '<section class="'+cls+'" data-section="'+s.id+'">'+
-    '<div class="card-head"><span class="ic">'+s.icon+'</span><h2>'+esc(s.title)+'</h2></div>'+
-    noteHtml+body+'</section>';
+    '<button type="button" class="card-head js-sec-head" aria-expanded="'+(col?"false":"true")+'">'+
+      '<span class="ic">'+iconSVG(s.icon)+'</span>'+
+      '<h2>'+esc(s.title)+'</h2>'+badge+
+      '<span class="sec-sum">'+esc(sum)+'</span>'+
+      '<span class="sec-chev" aria-hidden="true"></span>'+
+    '</button>'+
+    '<div class="sec-body"><div class="sec-inner">'+noteHtml+body+'</div></div>'+
+  '</section>';
+}
+function onSectionToggle(e){
+  var h=e.target.closest(".js-sec-head"); if(!h) return false;
+  var sec=h.closest("[data-section]"); if(!sec) return false;
+  var id=sec.getAttribute("data-section");
+  var col=sec.classList.toggle("collapsed");
+  h.setAttribute("aria-expanded", col?"false":"true");
+  state.config.collapsed=state.config.collapsed||{};
+  state.config.collapsed[id]=col;
+  save();
+  return true;
 }
 
 /* ======================================================================
@@ -1224,8 +1615,15 @@ function bindHoy(){
   var v=document.getElementById("view-hoy");
   v.addEventListener("change", onHoyChange);
   v.addEventListener("input", onHoyInput);
+  v.addEventListener("pointerdown", onScalePointer);
+  v.addEventListener("pointermove", onScaleMove);
+  v.addEventListener("pointerup", onScaleUp);
+  v.addEventListener("pointercancel", onScaleUp);
+  v.addEventListener("keydown", onScaleKey);
   v.addEventListener("click", function(e){
+    if(e.target.closest(".js-scale,.js-scale-undo")) return;   // ya lo resolvió el pointerdown
     if(e.target.closest("#focusLaunch")){ openFocusSetup(); return; }
+    if(onSectionToggle(e)) return;
     if(onRichClick(e)) return;
     var b=e.target.closest("#prevDay,#nextDay"); if(!b) return;
     if(b.id==="prevDay") activeDate=addDays(activeDate,-1);
@@ -1384,6 +1782,16 @@ function onRichClick(e){
       }else doDel();
       return true;
     }
+    if(e.target.closest(".js-mom-edit") && idx>=0){
+      if(arr[idx]) momEditing[arr[idx].id]=true;
+      rerenderSection(secId, '.rep-card[data-idx="'+idx+'"] .js-mom-t');
+      return true;
+    }
+    if(e.target.closest(".js-mom-done") && idx>=0){
+      if(arr[idx]) delete momEditing[arr[idx].id];
+      rerenderSection(secId);
+      return true;
+    }
     if(e.target.closest(".js-mom-descadd") && idx>=0){
       if(arr[idx]) momDescOpen[arr[idx].id]=true;
       rerenderSection(secId, '.rep-card[data-idx="'+idx+'"] .js-mom-desc');
@@ -1417,6 +1825,121 @@ function ensureFlowEp(f, idx){
   while(f.eps.length<=idx) f.eps.push({id:uid()});
 }
 
+/* ---- escala segmentada (Estado del día) ----
+   Un toque fija el valor. Se puede arrastrar, pero el gesto vertical sigue siendo
+   scroll (touch-action: pan-y en el CSS). Cada cambio deja un "deshacer" a mano
+   por si igual fue sin querer. */
+var scaleDrag=null;
+/* dónde escribe cada escala: el día (Estado), un momento (intensidad) o la espera */
+function scaleIO(wrap){
+  var d=day(activeDate);
+  if(wrap.getAttribute("data-type")==="slider"){
+    var id=wrap.getAttribute("data-id");
+    return { get:function(){ return d[id]!=null?d[id]:null; },
+             set:function(v){ if(v==null) delete d[id]; else d[id]=v; } };
+  }
+  var host=wrap.closest('[data-type="moments"],[data-type="wait"]');
+  if(!host) return null;
+  var hid=host.getAttribute("data-id"), htype=host.getAttribute("data-type");
+  if(htype==="moments"){
+    var card=wrap.closest("[data-idx]"); if(!card) return null;
+    var i=parseInt(card.getAttribute("data-idx"),10);
+    return { get:function(){ var a=d[hid]; return (a&&a[i]&&typeof a[i].int==="number")?a[i].int:null; },
+             set:function(v){ var a=Array.isArray(d[hid])?d[hid]:[]; if(!a[i]) return; if(v==null) delete a[i].int; else a[i].int=v; d[hid]=a; } };
+  }
+  return { get:function(){ var w=d[hid]; return (w&&typeof w.hard==="number")?w.hard:null; },
+           set:function(v){ var w=(d[hid]&&typeof d[hid]==="object")?d[hid]:{}; if(v==null) delete w.hard; else w.hard=v; d[hid]=w; } };
+}
+function setScaleValue(wrap, val, viaDrag){
+  var io=scaleIO(wrap); if(!io) return;
+  val=Math.max(1, Math.min(10, val));
+  var prev=io.get();
+  if(prev===val) return;
+  io.set(val);
+  wrap._prevVal=(prev==null?"__none__":prev);
+  save();
+  paintScale(wrap, val, prev);
+  if(!viaDrag && navigator.vibrate){ try{ navigator.vibrate(8); }catch(e){} }
+}
+function paintScale(wrap, val, prev){
+  wrap.classList.remove("empty");
+  wrap.querySelectorAll(".sc").forEach(function(b){
+    var n=+b.getAttribute("data-v");
+    b.classList.toggle("on", n<=val);
+    b.classList.toggle("tip", n===val);
+  });
+  var out=wrap.querySelector(".js-sval");
+  if(out) out.innerHTML=val+'<small>/10</small>';
+  var tr=wrap.querySelector(".js-scale");
+  if(tr) tr.setAttribute("aria-valuenow", val);
+  var hint=wrap.querySelector(".scale-hint"); if(hint) hint.textContent="";
+  var undo=wrap.querySelector(".js-scale-undo");
+  if(undo){
+    if(prev==null){ undo.hidden=true; }
+    else {
+      undo.hidden=false;
+      undo.textContent="deshacer ("+prev+")";
+      clearTimeout(wrap._undoT);
+      wrap._undoT=setTimeout(function(){ undo.hidden=true; }, 6000);
+    }
+  }
+}
+function onScaleKeyNav(){}
+function scaleValueFromX(track, clientX){
+  var b=track.getBoundingClientRect();
+  var p=(clientX-b.left)/b.width;
+  return Math.max(1, Math.min(10, Math.ceil(p*10)));
+}
+function onScalePointer(e){
+  var track=e.target.closest(".js-scale");
+  var undoBtn=e.target.closest(".js-scale-undo");
+  if(undoBtn){
+    var w=undoBtn.closest(".scale"), io2=scaleIO(w);
+    var prev=w._prevVal;
+    if(io2){
+      if(prev==="__none__"||prev==null){
+        io2.set(null); w.classList.add("empty");
+        w.querySelectorAll(".sc").forEach(function(b){ b.classList.remove("on","tip"); });
+        var o=w.querySelector(".js-sval"); if(o) o.textContent="—";
+        var h=w.querySelector(".scale-hint"); if(h) h.textContent="sin registrar";
+        var tr2=w.querySelector(".js-scale"); if(tr2) tr2.removeAttribute("aria-valuenow");
+      } else { io2.set(prev); paintScale(w, prev, null); }
+      save();
+    }
+    w._prevVal=null; undoBtn.hidden=true;
+    return true;
+  }
+  if(!track) return false;
+  var wrap=track.closest(".scale");
+  if(e.type==="pointerdown"){
+    scaleDrag={ track:track, wrap:wrap, x:e.clientX, moved:false };
+    setScaleValue(wrap, scaleValueFromX(track, e.clientX), false);
+    try{ track.setPointerCapture(e.pointerId); }catch(err){}
+    return true;
+  }
+  return false;
+}
+function onScaleMove(e){
+  if(!scaleDrag) return;
+  // umbral de 6 px: un toque con temblor no se interpreta como arrastre
+  if(!scaleDrag.moved && Math.abs(e.clientX-scaleDrag.x)<6) return;
+  scaleDrag.moved=true;
+  setScaleValue(scaleDrag.wrap, scaleValueFromX(scaleDrag.track, e.clientX), true);
+}
+function onScaleUp(){ scaleDrag=null; }
+function onScaleKey(e){
+  var track=e.target.closest(".js-scale"); if(!track) return;
+  var wrap=track.closest(".scale"), io=scaleIO(wrap); if(!io) return;
+  var cur=io.get()||0, next=null;
+  if(e.key==="ArrowRight"||e.key==="ArrowUp") next=Math.min(10,(cur||0)+1);
+  else if(e.key==="ArrowLeft"||e.key==="ArrowDown") next=Math.max(1,(cur||1)-1);
+  else if(e.key==="Home") next=1;
+  else if(e.key==="End") next=10;
+  if(next==null) return;
+  e.preventDefault();
+  setScaleValue(wrap, next, false);
+}
+
 /* ---- escritura de campos de flow / momentos / espera ----
    Devuelve true cuando se ocupó del evento, para que los handlers viejos no lo pisen
    (misma cicatriz que km / minutos de ruido: sin guarda, escriben undefined encima). */
@@ -1442,28 +1965,20 @@ function onRichInput(e){
   }
 
   if(type==="moments"){
-    if(!cl.contains("js-mom-t") && !cl.contains("js-mom-desc") && !cl.contains("js-mom-int")) return false;
+    if(!cl.contains("js-mom-t") && !cl.contains("js-mom-desc")) return false;
     if(idx<0) return false;
     var arr=Array.isArray(d[id])?d[id]:[];
     if(!arr[idx]) return false;
     if(cl.contains("js-mom-t"))    arr[idx].t=t.value;
     if(cl.contains("js-mom-desc")) arr[idx].desc=t.value;
-    if(cl.contains("js-mom-int")){
-      arr[idx].int=Number(t.value);
-      var out=card.querySelector(".js-int-val"); if(out) out.textContent=t.value;
-    }
     d[id]=arr; save();
     return true;
   }
 
   if(type==="wait"){
-    if(!cl.contains("js-wait-txt") && !cl.contains("js-wait-hard")) return false;
+    if(!cl.contains("js-wait-txt")) return false;
     var w=(d[id]&&typeof d[id]==="object")?d[id]:{};
     if(cl.contains("js-wait-txt")) w.txt=t.value;
-    if(cl.contains("js-wait-hard")){
-      w.hard=Number(t.value);
-      var ho=wrap.querySelector(".js-hard-val"); if(ho) ho.textContent=t.value;
-    }
     d[id]=w; cleanupEmpty(d,id); save();
     return true;
   }
@@ -1602,7 +2117,7 @@ function monthCard(y, m){
   function rows(arr){ return arr.map(function(x){
     return '<div class="mh-row"><span class="mh-lab">'+esc(x.label)+'</span>'+
       '<span class="mh-n">'+x.done+'<small> / '+mh.withData+'</small></span></div>'; }).join(""); }
-  var h='<section class="card"><div class="card-head"><span class="ic">📌</span><h2>Hábito del mes</h2>'+
+  var h='<section class="card"><div class="card-head"><span class="ic">'+iconSVG("calendario")+'</span><h2>Hábito del mes</h2>'+
     '<span class="sub">'+mh.withData+' días con registro</span></div>';
   if(top.length) h+='<div class="mh-block"><h4>Más cumplidos</h4>'+rows(top)+'</div>';
   h+='<div class="mh-block"><h4>Menos hechos</h4>'+rows(least)+'</div>';
@@ -1619,7 +2134,7 @@ function openDayModal(ds){
   if(!d || !hasData(d)){
     m.innerHTML=head+'<p class="msub">Sin registro este día.</p>'+
       '<div class="mempty">Todavía no anotaste nada acá.</div>'+
-      '<div class="btn-row"><button class="btn" id="mOpen">Registrar este día</button>'+
+      '<div class="btn-row"><button class="btn btn-primary" id="mOpen">Registrar este día</button>'+
       '<button class="btn" id="mClose">Cerrar</button></div>';
   }else{
     var pos=posItems(), s=score(d), done=0; pos.forEach(function(it){ if(isDone(d,it.id)) done++; });
@@ -1706,85 +2221,190 @@ function seriesFor(n, fn){
 /* ======================================================================
    GRÁFICOS  (SVG dibujado a mano)
    ====================================================================== */
-function renderGraf(){
-  var charts=[
-    { title:"Estabilidad", type:"line", unit:"%", max:100, color:"#9B8FC7",
-      data:seriesFor(7,function(d){return score(d);}) },
-    { title:"Ansiedad", type:"line", unit:"/10", max:10, color:"#B08FA8",
-      data:seriesFor(7,function(d){return d.ansiedad!=null?d.ansiedad:null;}) },
-    { title:"Calidad del sueño", type:"line", unit:"/10", max:10, color:"#8FA6C7",
-      data:seriesFor(7,function(d){return d.sueno!=null?d.sueno:null;}) },
-    { title:"Trabajo profundo", type:"bar", unit:"h", color:"#9B8FC7",
-      data:seriesFor(7,function(d){return +(deepWorkMin(d)/60).toFixed(1);}) },
-    { title:"Uso de redes", type:"bar", unit:"min", color:"#C08A5E",
-      data:seriesFor(7,function(d){return noiseMinutes(d);}) },
-    { title:"Estabilidad · 14 días", type:"bar", unit:"%", max:100, color:"#7FB59B",
-      data:seriesFor(14,function(d){return score(d);}) },
-  ];
-  var html="";
-  charts.forEach(function(c){ html+='<div class="card"><div class="chart">'+chartHTML(c)+'</div></div>'; });
-  document.getElementById("view-graf").innerHTML=html;
+var grafRange=7;
+var GRAF_RANGES=[[7,"7 días"],[14,"14 días"],[30,"30 días"]];
+function datesRange(n, off){
+  var arr=[]; for(var i=n-1;i>=0;i--) arr.push(addDays(TODAY,-(i+(off||0)))); return arr;
 }
-function chartHTML(c){
-  var pts=c.data;
-  var withData=pts.filter(function(p){return p.val!=null;});
-  var head='<div class="ctitle"><span class="t">'+c.title+'</span><span class="v">'+esc(c.headVal!=null?c.headVal:lastVal(pts,c.unit))+'</span></div>';
-  if(withData.length<(c.type==="line"?2:1)){
-    return head+'<div class="empty-note">Registrá algunos días más para ver la tendencia.</div>';
+function seriesRange(n, off, fn){
+  return datesRange(n,off).map(function(ds){
+    var d=state.dias[ds];
+    return { date:ds, val:(d&&hasData(d))?fn(d):null };
+  });
+}
+function avgVals(pts){
+  var v=pts.map(function(p){return p.val;}).filter(function(x){ return x!=null; });
+  return v.length ? v.reduce(function(a,b){return a+b;},0)/v.length : null;
+}
+function fmtNum(v, dec){ return (Math.round(v*Math.pow(10,dec||0))/Math.pow(10,dec||0)).toString(); }
+
+function renderGraf(){
+  var n=grafRange;
+  var charts=[
+    { key:"est",   title:"Estabilidad",       type:"line", unit:"%",   max:100, dec:0, color:"var(--d1)",
+      fn:function(d){ return scoreable(d)?score(d):null; } },
+    { key:"ansi",  title:"Ansiedad",          type:"line", unit:"/10", max:10,  dec:1, color:"var(--d4)", menosEsMejor:true,
+      fn:function(d){ return d.ansiedad!=null?d.ansiedad:null; } },
+    { key:"animo", title:"Estado de ánimo",   type:"line", unit:"/10", max:10,  dec:1, color:"var(--d3)",
+      fn:function(d){ return d.animo!=null?d.animo:null; } },
+    { key:"sueno", title:"Calidad del sueño", type:"line", unit:"/10", max:10,  dec:1, color:"var(--d5)",
+      fn:function(d){ return d.sueno!=null?d.sueno:null; } },
+    { key:"trab",  title:"Trabajo profundo",  type:"bar",  unit:"h",   dec:1, color:"var(--d2)", noPuntua:true,
+      fn:function(d){ return +(deepWorkMin(d)/60).toFixed(1); } },
+    { key:"redes", title:"Uso de redes",      type:"bar",  unit:"min", dec:0, color:"var(--d2)", menosEsMejor:true,
+      fn:function(d){ return noiseMinutes(d); } },
+    { key:"flow",  title:"Minutos en flow",   type:"bar",  unit:"min", dec:0, color:"var(--d6)",
+      fn:function(d){ var m=0; flowEps(d).forEach(function(e){ m+=epMinutes(e); }); return m; } },
+  ];
+  var html='<div class="range-row" id="grafRange">'+GRAF_RANGES.map(function(r){
+    return '<button class="chip'+(grafRange===r[0]?" on":"")+'" data-n="'+r[0]+'">'+r[1]+'</button>';
+  }).join("")+'</div>';
+  charts.forEach(function(c){
+    c.data=seriesRange(n,0,c.fn);
+    c.prev=seriesRange(n,n,c.fn);
+    html+=chartCard(c);
+  });
+  var v=document.getElementById("view-graf");
+  v.innerHTML=html;
+  v.querySelector("#grafRange").onclick=function(e){
+    var b=e.target.closest("[data-n]"); if(!b) return;
+    grafRange=parseInt(b.getAttribute("data-n"),10); renderGraf();
+  };
+  bindCharts(v);
+}
+
+function chartCard(c){
+  var pts=c.data, con=pts.filter(function(p){return p.val!=null && (c.type==="line"||p.val>0);});
+  var head='<div class="ch-head"><div class="ch-t">'+esc(c.title)+
+    (c.noPuntua?'<span class="ch-tag">no puntúa</span>':'')+'</div>';
+  if(!con.length){
+    return '<section class="card chart-card">'+head+'</div>'+
+      '<p class="empty-soft">Sin registros en este período. Cargá un par de días y acá vas a ver la tendencia.</p></section>';
   }
-  var W=320,H=140, padX=14, padB=22, padT=12;
-  var n=pts.length, iw=W-padX*2, ih=H-padB-padT;
-  var maxV=c.max||Math.max.apply(null,pts.map(function(p){return p.val||0;}),1); if(maxV<=0)maxV=1;
-  var x=function(i){ return padX + (n===1? iw/2 : iw*i/(n-1)); };
+  var prom=avgVals(pts), promPrev=avgVals(c.prev);
+  var ultimo=null; for(var i=pts.length-1;i>=0;i--){ if(pts[i].val!=null){ ultimo=pts[i].val; break; } }
+  var deltaHTML="";
+  if(prom!=null && promPrev!=null){
+    var dif=prom-promPrev;
+    var umbral=(c.max===10?0.4:(c.unit==="min"?8:3));
+    if(Math.abs(dif)>=umbral){
+      var sube=dif>0, bueno=c.menosEsMejor?!sube:sube;
+      deltaHTML='<span class="ch-delta '+(bueno?"up":"down")+'">'+(sube?"▲":"▼")+" "+
+        fmtNum(Math.abs(dif),c.dec)+'<em> vs. período anterior</em></span>';
+    } else deltaHTML='<span class="ch-delta flat">— estable</span>';
+  }
+  var ultDia=null;
+  for(var j=pts.length-1;j>=0;j--){ if(pts[j].val!=null){ ultDia=pts[j].date; break; } }
+  var cuando = ultDia===TODAY ? "hoy" : (ultDia?prettyDate(ultDia):"");
+  head+='<div class="ch-hero"><span class="ch-big">'+(ultimo!=null?fmtNum(ultimo,c.dec):"—")+
+    '<small>'+esc(c.unit)+'</small></span>'+
+    (cuando?'<span class="ch-when">'+esc(cuando)+'</span>':'')+deltaHTML+'</div></div>';
+
+  var foot='<div class="ch-foot"><span>promedio '+(prom!=null?fmtNum(prom,c.dec)+esc(c.unit):"—")+
+    ' · '+con.length+' de '+pts.length+' días</span>'+
+    '<button type="button" class="ch-table-btn js-ch-table">ver datos</button></div>'+
+    '<div class="ch-table" hidden><table><thead><tr><th>Día</th><th>'+esc(c.title)+'</th></tr></thead><tbody>'+
+    pts.map(function(p){ return '<tr><td>'+prettyDate(p.date)+'</td><td>'+(p.val!=null?fmtNum(p.val,c.dec)+esc(c.unit):"—")+'</td></tr>'; }).join("")+
+    '</tbody></table></div>';
+
+  return '<section class="card chart-card" data-ch="'+c.key+'">'+head+chartSVG(c)+foot+'</section>';
+}
+
+/* Un gráfico HTML es interactivo por definición: la capa de hover es parte del
+   entregable, no un extra. Eje Y con valores, grilla sólida (el punteado se lee
+   como "umbral" cuando es solo una guía) y fechas reales en el eje X. */
+function chartSVG(c){
+  var pts=c.data, n=pts.length;
+  var W=340,H=176, padL=30, padR=10, padT=16, padB=26;
+  var iw=W-padL-padR, ih=H-padT-padB;
+  var vals=pts.map(function(p){return p.val||0;});
+  var maxV=c.max||Math.max.apply(null, vals.concat([1]));
+  if(maxV<=0) maxV=1;
+  if(!c.max){ var mag=Math.pow(10,Math.floor(Math.log(maxV)/Math.LN10)); maxV=Math.ceil(maxV/mag)*mag; }
+  var x=function(i){ return padL + (n===1? iw/2 : iw*i/(n-1)); };
   var y=function(v){ return padT + ih*(1-v/maxV); };
-  var svg='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">';
-  // líneas de guía + baseline
-  [0.25,0.5,0.75].forEach(function(f){ var gy=(padT+ih*f).toFixed(1);
-    svg+='<line class="cgrid" x1="'+padX+'" y1="'+gy+'" x2="'+(W-padX)+'" y2="'+gy+'"/>'; });
-  svg+='<line class="cbase" x1="'+padX+'" y1="'+(padT+ih)+'" x2="'+(W-padX)+'" y2="'+(padT+ih)+'"/>';
+  var svg='<div class="chart"><svg viewBox="0 0 '+W+' '+H+'" class="js-chart" data-n="'+n+'" '+
+    'data-padl="'+padL+'" data-iw="'+iw+'" data-w="'+W+'" role="img" aria-label="'+esc(c.title)+'">';
+  [0,0.5,1].forEach(function(f){
+    var val=maxV*f, gy=y(val);
+    svg+='<line class="cgrid" x1="'+padL+'" y1="'+gy.toFixed(1)+'" x2="'+(W-padR)+'" y2="'+gy.toFixed(1)+'"/>'+
+      '<text class="cax" x="'+(padL-7)+'" y="'+(gy+3.5).toFixed(1)+'" text-anchor="end">'+fmtNum(val,c.dec)+'</text>';
+  });
   if(c.type==="line"){
-    var dpath="", apath="", started=false, dots="", lastX=null;
+    var dp="", ap="", started=false, dots="", lastX=null, baseY=(padT+ih).toFixed(1);
     pts.forEach(function(p,i){
       if(p.val==null) return;
       var px=x(i), py=y(p.val);
-      if(!started){ apath="M"+px.toFixed(1)+" "+(padT+ih).toFixed(1)+" L"+px.toFixed(1)+" "+py.toFixed(1); }
-      else { apath+=" L"+px.toFixed(1)+" "+py.toFixed(1); }
-      dpath+=(started?" L":"M")+px.toFixed(1)+" "+py.toFixed(1);
+      if(!started){ ap="M"+px.toFixed(1)+" "+baseY+" L"+px.toFixed(1)+" "+py.toFixed(1); }
+      else ap+=" L"+px.toFixed(1)+" "+py.toFixed(1);
+      dp+=(started?" L":"M")+px.toFixed(1)+" "+py.toFixed(1);
       started=true; lastX=px;
-      dots+='<circle class="cdot" cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" r="3" fill="'+c.color+'"/>';
+      dots+='<circle class="cdot" cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" r="3.4" fill="'+c.color+'"/>';
     });
-    if(lastX!=null){ apath+=" L"+lastX.toFixed(1)+" "+(padT+ih).toFixed(1)+" Z";
-      svg+='<path class="carea" d="'+apath+'" fill="'+hexA(c.color,.12)+'"/>'; }
-    svg+='<path class="cline" pathLength="1" style="stroke:'+c.color+'" d="'+dpath+'"/>'+dots;
+    if(lastX!=null){
+      ap+=" L"+lastX.toFixed(1)+" "+baseY+" Z";
+      svg+='<path class="carea" d="'+ap+'" fill="'+c.color+'"/>';
+    }
+    svg+='<path class="cline" pathLength="1" style="stroke:'+c.color+'" d="'+dp+'"/>'+dots;
   }else{
-    var bw=Math.min(26, iw/n*0.6);
+    var slot=iw/Math.max(n,1), bw=Math.min(24, Math.max(3, slot-2));
     pts.forEach(function(p,i){
-      var v=p.val||0, px=x(i)-bw/2, bh=Math.max(0, ih*(v/maxV)), py=padT+ih-bh;
-      svg+='<rect class="cbar" x="'+px.toFixed(1)+'" y="'+py.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+bh.toFixed(1)+
-        '" rx="3" fill="'+c.color+'" style="animation-delay:'+(i*0.05).toFixed(2)+'s;opacity:'+(v>0?0.92:0.15)+'"/>';
+      var v=p.val||0, bh=Math.max(v>0?2:0, ih*(v/maxV)), py=padT+ih-bh;
+      if(!bh) return;
+      svg+='<rect class="cbar" x="'+(x(i)-bw/2).toFixed(1)+'" y="'+py.toFixed(1)+'" width="'+bw.toFixed(1)+
+        '" height="'+bh.toFixed(1)+'" rx="'+Math.min(4,bw/2).toFixed(1)+'" fill="'+c.color+
+        '" style="animation-delay:'+(i*0.035).toFixed(2)+'s"/>';
     });
   }
-  if(c.labels){
-    // series con etiqueta propia (meses): son pocas, entran todas
-    c.labels.forEach(function(lb,i){
-      svg+='<text class="clbl" x="'+x(i).toFixed(1)+'" y="'+(H-5)+'" text-anchor="middle">'+esc(lb)+'</text>';
-    });
-  }else{
-    // etiquetas de día (solo primera, media y última para no saturar)
-    var putLbl={};
-    [0, Math.floor(n/2), n-1].forEach(function(i){
-      if(putLbl[i] || !pts[i] || !pts[i].date) return;
-      putLbl[i]=1;
-      var d=parseISO(pts[i].date);
-      svg+='<text class="clbl" x="'+x(i).toFixed(1)+'" y="'+(H-5)+'" text-anchor="middle">'+DOW[d.getDay()]+'</text>';
-    });
-  }
-  svg+='</svg>';
-  return head+svg;
+  [0, n-1].forEach(function(i){
+    if(!pts[i]) return;
+    var dd=parseISO(pts[i].date);
+    svg+='<text class="clbl" x="'+x(i).toFixed(1)+'" y="'+(H-7)+'" text-anchor="'+(i===0?"start":"end")+'">'+
+      dd.getDate()+" "+MONTHS[dd.getMonth()].slice(0,3)+'</text>';
+  });
+  svg+='<line class="ccross" x1="0" y1="'+padT+'" x2="0" y2="'+(padT+ih)+'" style="opacity:0"/>';
+  svg+='</svg><div class="ch-tip" hidden></div></div>';
+  return svg;
 }
-function lastVal(pts,unit){
-  for(var i=pts.length-1;i>=0;i--){ if(pts[i].val!=null) return "hoy "+pts[i].val+unit; }
-  return "";
+
+function bindCharts(root){
+  root.querySelectorAll(".js-ch-table").forEach(function(b){
+    b.onclick=function(){
+      var t=b.closest(".chart-card").querySelector(".ch-table");
+      t.hidden=!t.hidden; b.textContent=t.hidden?"ver datos":"ocultar datos";
+    };
+  });
+  root.querySelectorAll(".chart").forEach(function(box){
+    var svg=box.querySelector(".js-chart"); if(!svg) return;
+    var card=box.closest(".chart-card");
+    var tip=box.querySelector(".ch-tip"), cross=svg.querySelector(".ccross");
+    var key=card.getAttribute("data-ch");
+    function mostrar(e){
+      var b=svg.getBoundingClientRect();
+      var n=+svg.getAttribute("data-n"), padL=+svg.getAttribute("data-padl");
+      var iw=+svg.getAttribute("data-iw"), W=+svg.getAttribute("data-w");
+      var xv=(e.clientX-b.left)/b.width*W;
+      var i=Math.round((xv-padL)/(iw||1)*(n-1));
+      i=Math.max(0,Math.min(n-1,i));
+      var row=card.querySelectorAll(".ch-table tbody tr")[i];
+      if(!row) return;
+      var fecha=row.cells[0].textContent, valor=row.cells[1].textContent;
+      tip.innerHTML="";
+      var v1=document.createElement("b"); v1.textContent=valor;
+      var v2=document.createElement("span"); v2.textContent=fecha;
+      tip.appendChild(v1); tip.appendChild(v2);
+      tip.hidden=false;
+      var px=padL+(n===1?iw/2:iw*i/(n-1));
+      cross.setAttribute("x1",px); cross.setAttribute("x2",px); cross.style.opacity="1";
+      var leftPx=px/W*b.width;
+      tip.style.left=Math.max(4, Math.min(b.width-4, leftPx))+"px";
+    }
+    function ocultar(){ tip.hidden=true; cross.style.opacity="0"; }
+    svg.addEventListener("pointermove", mostrar);
+    svg.addEventListener("pointerdown", mostrar);
+    svg.addEventListener("pointerleave", ocultar);
+    svg.addEventListener("pointercancel", ocultar);
+  });
 }
 
 /* ======================================================================
@@ -1851,6 +2471,83 @@ function availableStreaks(){
   state.schema.forEach(function(s){ s.items.forEach(function(it){ if(!it.hidden && isCheckable(it)) list.push({id:it.id,label:it.label}); }); });
   return list;
 }
+/* Historia completa de una racha: la actual, la mejor de siempre y cuándo se cortó.
+   Sin esto el fuego solo puede celebrar el presente y no tiene con qué consolar. */
+function streakHistory(id){
+  var v=virtualStreak(id);
+  var cond = v ? v.cond : function(d){ return isDone(d,id); };
+  var keys=Object.keys(state.dias).filter(function(k){ return hasData(state.dias[k]); }).sort();
+  var out={ cur:streakValue(id), best:0, lastEnd:null, lastLen:0 };
+  if(!keys.length) return out;
+  var ds=keys[0], run=0;
+  while(ds<=TODAY){
+    var d=state.dias[ds];
+    if(d && hasData(d) && cond(d)){ run++; if(run>out.best) out.best=run; }
+    else if(run>0){ out.lastEnd=addDays(ds,-1); out.lastLen=run; run=0; }
+    ds=addDays(ds,1);
+  }
+  return out;
+}
+/* chispa → llama → fuego → fuego intenso. Sube sola; cuando se corta no se apaga
+   de golpe: queda brasa. La aversión a la pérdida hace crecer las rachas, pero es
+   el mismo mecanismo que hace abandonar la app cuando se rompen. Acá el fuego
+   celebra y la constancia (que decae, no resetea) es la que dice la verdad. */
+var FIRE_LEVELS=[
+  { min:0,  name:"Sin encender", tone:"off"  },
+  { min:1,  name:"Chispa",       tone:"l1"   },
+  { min:3,  name:"Llama",        tone:"l2"   },
+  { min:7,  name:"Fuego",        tone:"l3"   },
+  { min:21, name:"Fuego intenso",tone:"l4"   }
+];
+function fireLevel(n){
+  var lv=FIRE_LEVELS[0];
+  FIRE_LEVELS.forEach(function(l){ if(n>=l.min) lv=l; });
+  return lv;
+}
+function fireSVG(){
+  return '<svg class="flame" viewBox="0 0 64 84" aria-hidden="true">'+
+    '<path class="fl fl-out" d="M32 3c3 13 17 19 17 34a17 17 0 0 1-34 0c0-5 1.6-8.4 3.6-11.6C21 32 26 27 32 3z"/>'+
+    '<path class="fl fl-mid" d="M32 22c2 8 10 11 10 20a10 10 0 0 1-20 0c0-3 .9-5 2.1-6.9C26 32 29 29 32 22z"/>'+
+    '<path class="fl fl-core" d="M32 40c1.1 4 4.6 5.4 4.6 9.4a4.6 4.6 0 0 1-9.2 0c0-2.6 2.6-4.4 4.6-9.4z"/>'+
+    '</svg><span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span>';
+}
+function fireHero(){
+  var ids=streakIds().filter(function(id){ return virtualStreak(id) || ITEM[id]; });
+  if(!ids.length) return "";
+  var mejor=null;
+  ids.forEach(function(id){
+    var h=streakHistory(id); h.id=id;
+    if(!mejor || h.cur>mejor.cur || (h.cur===mejor.cur && h.best>mejor.best)) mejor=h;
+  });
+  if(!mejor) return "";
+  var lv=fireLevel(mejor.cur);
+  var d=day(TODAY), vs=virtualStreak(mejor.id);
+  var hoyHecho = vs ? vs.cond(d) : isDone(d, mejor.id);
+
+  var titulo, sub;
+  if(mejor.cur>0){
+    titulo=mejor.cur+(mejor.cur===1?" día":" días");
+    sub=streakLabel(mejor.id)+(hoyHecho?"":" · hoy todavía no");
+  }else if(mejor.best>0){
+    titulo="Brasa";
+    sub="Tu mejor racha fue de "+mejor.best+(mejor.best===1?" día":" días")+". El calor sigue ahí.";
+  }else{
+    titulo="Sin encender";
+    sub="Cumplí un hábito hoy y arranca sola.";
+  }
+  var esBrasa=(mejor.cur===0 && mejor.best>0);
+  var cls="fire "+(esBrasa?"ember":lv.tone)+(hoyHecho||mejor.cur===0?"":" pending");
+  var extra="";
+  if(mejor.cur>0 && mejor.best>mejor.cur) extra='<span class="fire-best">tu récord: '+mejor.best+' días</span>';
+  else if(mejor.cur>0 && mejor.cur>=mejor.best) extra='<span class="fire-best record">es tu mejor racha</span>';
+
+  return '<section class="card fire-card"><div class="'+cls+'">'+
+    '<div class="fire-art">'+fireSVG()+'</div>'+
+    '<div class="fire-tx"><span class="fire-lv">'+esc(esBrasa?"Brasa":lv.name)+'</span>'+
+      '<span class="fire-n">'+esc(titulo)+'</span>'+
+      '<span class="fire-sub">'+esc(sub)+'</span>'+extra+
+    '</div></div></section>';
+}
 function streakEditorHTML(){
   var cur=streakIds();
   var h='<div class="streak-ed"><p class="note" style="margin:0 0 10px">Elegí qué rachas seguir. Se arman con tus hábitos.</p>';
@@ -1885,18 +2582,35 @@ function constanciaCard(){
   });
   if(!rows.length) return "";
   rows.sort(function(a,b){ return b.val-a.val; });
-  var h='<section class="card"><div class="card-head"><span class="ic">🌱</span><h2>Constancia</h2>'+
-    '<span class="sub">últimos 30 días</span></div>';
-  rows.forEach(function(r){
-    var col=r.val>=70?"#7FB59B":r.val>=40?"#9B8FC7":"#C08A5E";
-    h+='<div class="cons-row"><div class="cons-top"><span class="cons-lab">'+esc(r.label)+'</span>'+
+  function fila(r){
+    var col=r.val>=70?"#7FB59B":r.val>=40?"var(--accent)":"var(--drive)";
+    return '<div class="cons-row"><div class="cons-top"><span class="cons-lab">'+esc(r.label)+'</span>'+
       '<span class="cons-pct" style="color:'+col+'">'+r.val+'%</span></div>'+
-      '<div class="cons-bar"><div class="cons-fill" style="width:'+r.val+'%;background:linear-gradient(90deg,'+hexA(col,.45)+','+col+')"></div></div></div>';
-  });
-  return h+'<p class="note" style="margin-top:12px">Se llena de a poco cuando repetís, y baja despacio si soltás. Nunca vuelve a cero de golpe.</p></section>';
+      '<div class="cons-bar"><div class="cons-fill" style="width:'+r.val+'%;background:linear-gradient(90deg,'+
+      (col.indexOf("var")===0?col:hexA(col,.45))+','+col+')"></div></div></div>';
+  }
+  /* Antes eran catorce barras idénticas: una tabla disfrazada de gráfico.
+     Ahora lidera lo más firme, se nombra lo más flojo, y el resto queda a un toque. */
+  var firmes=rows.slice(0,3), flojos=rows.slice(-2).filter(function(r){ return firmes.indexOf(r)<0; });
+  var resto=rows.filter(function(r){ return firmes.indexOf(r)<0 && flojos.indexOf(r)<0; });
+  var h='<section class="card"><div class="card-head"><span class="ic">'+iconSVG("cuerpo")+'</span><h2>Constancia</h2>'+
+    '<span class="sub">30 días</span></div>'+
+    '<p class="note" style="margin:0 0 14px">Se llena de a poco cuando repetís y baja despacio si soltás. Nunca vuelve a cero de golpe.</p>'+
+    '<h4 class="cons-h">Lo más firme</h4>'+firmes.map(fila).join("");
+  if(flojos.length) h+='<h4 class="cons-h soft">Lo que se está soltando</h4>'+flojos.map(fila).join("");
+  if(resto.length){
+    h+='<button type="button" class="rep-add js-cons-more" style="margin-top:14px">Ver los otros '+resto.length+'</button>'+
+      '<div class="cons-rest" hidden>'+resto.map(fila).join("")+'</div>';
+  }
+  return h+'</section>';
 }
 function bindRachas(){
   var v=document.getElementById("view-rachas");
+  var cm=v.querySelector(".js-cons-more");
+  if(cm) cm.onclick=function(){
+    var r=v.querySelector(".cons-rest"); if(!r) return;
+    r.hidden=!r.hidden; cm.textContent=r.hidden?("Ver los otros "+r.children.length):"Ver menos";
+  };
   var eb=v.querySelector("#streakEdit");
   if(eb) eb.onclick=function(){ streakEditorOpen=!streakEditorOpen; renderRachas(); };
   var ed=v.querySelector("#streakEditor");
@@ -1989,7 +2703,7 @@ function weeklyReport(){
 }
 function reportCard(r){
   function list(items){ return items.map(function(t){ return '<li>'+esc(t)+'</li>'; }).join(""); }
-  var h='<section class="card report"><div class="card-head"><span class="ic">🗒️</span><h2>Tu semana</h2>'+
+  var h='<section class="card report"><div class="card-head"><span class="ic">'+iconSVG("reporte")+'</span><h2>Tu semana</h2>'+
     '<span class="sub">'+r.daysCount+' días</span></div>'+
     '<div class="rep-score"><span class="rep-big" style="color:'+statusHex(r.avgScore)+'">'+r.avgScore+'%</span>'+
     '<span class="rep-cap">estabilidad promedio · '+r.trendTxt+'</span></div>'+
@@ -2004,7 +2718,7 @@ function renderRachas(){
   var avgSueno=avgLast(7,function(d){return d.sueno!=null?d.sueno:null;});
   var avgEst=avgLast(7,function(d){return score(d);});
   var ids=streakIds().filter(function(id){ return virtualStreak(id) || ITEM[id]; });
-  var html='<section class="card"><div class="card-head"><span class="ic">🔥</span><h2>Rachas actuales</h2>'+
+  var html='<section class="card"><div class="card-head"><span class="ic">'+iconSVG("fuego")+'</span><h2>Rachas actuales</h2>'+
     '<button class="btn" id="streakEdit" style="margin-left:auto;padding:6px 13px;font-size:12px">'+(streakEditorOpen?"Listo":"Elegir")+'</button></div>'+
     '<div id="streakEditor">'+(streakEditorOpen?streakEditorHTML():"")+'</div>'+
     '<div class="streak-grid">';
@@ -2012,20 +2726,24 @@ function renderRachas(){
     html+='<p class="note" style="grid-column:1/-1;margin:0">No hay rachas elegidas. Tocá "Elegir" y sumá las que quieras.</p>';
   }
   ids.forEach(function(id){
-    html+='<div class="streak"><div class="em">'+streakEmoji(id)+'</div>'+
-      '<div class="big">'+streakValue(id)+' <small>días</small></div>'+
-      '<div class="lab">'+esc(streakLabel(id))+'</div></div>';
+    var n=streakValue(id), h=streakHistory(id), lv=fireLevel(n);
+    html+='<div class="streak '+(n?lv.tone:"zero")+'">'+
+      '<div class="em">'+iconSVG("fuego")+'</div>'+
+      '<div class="big">'+n+' <small>'+(n===1?"día":"días")+'</small></div>'+
+      '<div class="lab">'+esc(streakLabel(id))+'</div>'+
+      (n===0 && h.best>0 ? '<div class="st-best">récord '+h.best+'</div>' : '')+
+      '</div>';
   });
   html+='</div></section>';
   html+=constanciaCard();
-  html+='<section class="card"><div class="card-head"><span class="ic">❤️</span><h2>Promedios semanales</h2>'+
+  html+='<section class="card"><div class="card-head"><span class="ic">'+iconSVG("corazon")+'</span><h2>Promedios semanales</h2>'+
     '<span class="sub">últimos 7 días</span></div><div class="streak-grid">';
-  html+='<div class="streak"><div class="em">😴</div><div class="big">'+(avgSueno!=null?avgSueno.toFixed(1):"—")+' <small>/10</small></div><div class="lab">Promedio de sueño</div></div>';
-  html+='<div class="streak"><div class="em">❤️</div><div class="big">'+(avgEst!=null?Math.round(avgEst):"—")+' <small>%</small></div><div class="lab">Estabilidad semanal</div></div>';
+  html+='<div class="streak"><div class="em">'+iconSVG("mente")+'</div><div class="big">'+(avgSueno!=null?avgSueno.toFixed(1):"—")+' <small>/10</small></div><div class="lab">Promedio de sueño</div></div>';
+  html+='<div class="streak"><div class="em">'+iconSVG("corazon")+'</div><div class="big">'+(avgEst!=null?Math.round(avgEst):"—")+' <small>%</small></div><div class="lab">Estabilidad semanal</div></div>';
   html+='</div></section>';
   var rep=weeklyReport();
   var top=rep?reportCard(rep):"";
-  document.getElementById("view-rachas").innerHTML=top+html;
+  document.getElementById("view-rachas").innerHTML=fireHero()+html+top;
   bindRachas();
 }
 
@@ -2075,7 +2793,7 @@ function renderConfig(){
     '</div><input type="file" id="cfgFile" accept="application/json" style="display:none"></section>'+
     '<section class="card"><div class="card-head"><span class="ic">⬆️</span><h2>Actualizar</h2></div>'+
     '<p class="note" style="margin-top:0;margin-bottom:12px">Versión '+APP_VERSION+'. Buscá si hay una versión nueva publicada.</p>'+
-    '<div class="btn-row"><button class="btn" id="cfgUpdate">Buscar actualización</button></div>'+
+    '<div class="btn-row"><button class="btn btn-primary" id="cfgUpdate">Buscar actualización</button></div>'+
     '<p class="note" id="updMsg" style="margin-top:10px"></p></section>'+
     '<p class="about">Dashboard de Estabilidad Personal · construido para cerrar el día en calma.<br>No mide productividad. Mide estabilidad.</p>';
   var v=document.getElementById("view-config");
@@ -2175,8 +2893,18 @@ function renderEditor(){
   var cont=document.getElementById("editor"); if(!cont) return;
   var html="";
   state.schema.forEach(function(s){
-    html+='<div class="ed-sec" data-sec="'+s.id+'">';
-    html+='<div class="ed-sech"><span>'+s.icon+'</span> '+esc(s.title)+'</div>';
+    html+='<div class="ed-sec'+(s.hidden?" sec-off":"")+'" data-sec="'+s.id+'">';
+    html+='<div class="ed-sech"><span class="ed-secic">'+iconSVG(s.icon)+'</span>'+
+      '<span class="ed-sect">'+esc(s.title)+'</span>'+
+      '<span class="ed-secdom dom-'+(s.domain||"calm")+'">'+
+        (s.domain==="drive"?"no puntúa":s.domain==="noise"?"resta":"bienestar")+'</span>'+
+      '<button class="ed-btn ed-eye'+(s.hidden?" off":"")+'" data-act="hidesec" '+
+        'title="'+(s.hidden?"Mostrar":"Ocultar")+' toda la categoría">'+(s.hidden?"🙈":"👁")+'</button>'+
+      '</div>';
+    if(s.hidden){
+      html+='<div class="ed-hidden-note">Oculta. No aparece en Hoy. Tus registros siguen guardados.</div></div>';
+      return;
+    }
     s.items.forEach(function(it){
       html+='<div class="ed-item" data-id="'+it.id+'">'+
         '<input class="ed-label" data-act="label" value="'+esc(it.label)+'">'+
@@ -2214,6 +2942,9 @@ function bindEditor(){
       afterSchemaChange();
       return;
     }
+    /* ocultar la categoría entera: desaparece de Hoy sin borrar nada.
+       Los registros viejos quedan y vuelve con un toque. */
+    if(act==="hidesec"){ sec.hidden=!sec.hidden; afterSchemaChange(); return; }
     var itemEl=btn.closest(".ed-item"); if(!itemEl) return;
     var it=findItem(sec, itemEl.getAttribute("data-id")); if(!it) return;
     if(act==="counts"){ it.counts=!it.counts; afterSchemaChange(); }
@@ -2592,26 +3323,51 @@ function showSplash(){
 /* ======================================================================
    BUSCAR ACTUALIZACIÓN
    ====================================================================== */
+/* La versión anterior escuchaba el evento "updatefound" del service worker y, si no
+   llegaba en 1,8 s, afirmaba que estabas al día. El problema: el navegador ya chequea
+   el worker al abrir la app, así que ese evento casi siempre ya ocurrió antes de que
+   toques el botón — te decía "estás al día" mientras mirabas la versión vieja.
+   Ahora se compara la versión de verdad: se pide el index publicado por red
+   (con cache-buster, para pasar por encima del cache del propio SW) y se lee su
+   APP_VERSION. Sin eventos, sin adivinar. */
 function checkUpdate(msgEl){
   msgEl.textContent="Buscando…";
-  if(!("serviceWorker" in navigator)){ msgEl.textContent="Este navegador no maneja actualizaciones automáticas."; return; }
-  navigator.serviceWorker.getRegistration().then(function(reg){
-    if(!reg){ msgEl.textContent="Todavía no está instalada como app. Instalala desde el menú del navegador."; return; }
-    var found=false;
-    reg.addEventListener("updatefound", function(){
-      found=true;
-      var nw=reg.installing;
-      if(nw) nw.addEventListener("statechange", function(){
-        if(nw.state==="installed"){
-          msgEl.innerHTML='Hay una versión nueva. <button class="btn" id="updReload" style="padding:6px 12px;font-size:12px;margin-left:6px">Recargar</button>';
-          var rb=document.getElementById("updReload"); if(rb) rb.onclick=function(){ location.reload(); };
-        }
-      });
+  fetch("index.html?_v="+Date.now(), { cache:"no-store" })
+    .then(function(r){ if(!r.ok) throw new Error("http "+r.status); return r.text(); })
+    .then(function(txt){
+      var m=txt.match(/APP_VERSION\s*=\s*"([\d.]+)"/);
+      var pub=m?m[1]:null;
+      if(!pub){ msgEl.textContent="No pude leer la versión publicada. Probá recargando."; return; }
+      if(pub===APP_VERSION){
+        msgEl.textContent="Ya estás en la última versión ("+APP_VERSION+").";
+        return;
+      }
+      msgEl.innerHTML="";
+      msgEl.appendChild(document.createTextNode("Hay una versión nueva: "+pub+". Tenés la "+APP_VERSION+"."));
+      var b=el('<button class="btn btn-primary" style="margin-top:10px;width:100%">Actualizar ahora</button>');
+      b.onclick=function(){ b.disabled=true; b.textContent="Actualizando…"; applyUpdate(); };
+      msgEl.appendChild(b);
+    })
+    .catch(function(){
+      msgEl.textContent = navigator.onLine
+        ? "No se pudo verificar. Intentá de nuevo en un momento."
+        : "Sin conexión. Conectate a internet y probá otra vez.";
     });
-    reg.update().then(function(){
-      setTimeout(function(){ if(!found) msgEl.textContent="Ya estás en la última versión."; }, 1800);
-    }).catch(function(){ msgEl.textContent="No se pudo verificar. Probá con internet."; });
-  }).catch(function(){ msgEl.textContent="No se pudo verificar."; });
+}
+/* Tira los caches viejos, fuerza al navegador a mirar el worker y recarga.
+   El setTimeout es la red de seguridad: con red lenta, recarga igual. */
+function applyUpdate(){
+  var listo=false;
+  function recargar(){ if(listo) return; listo=true; location.reload(); }
+  var tareas=[];
+  if(window.caches) tareas.push(caches.keys().then(function(ks){
+    return Promise.all(ks.map(function(k){ return caches.delete(k); }));
+  }));
+  if("serviceWorker" in navigator) tareas.push(
+    navigator.serviceWorker.getRegistration().then(function(reg){ return reg?reg.update():null; })
+  );
+  Promise.all(tareas).then(recargar, recargar);
+  setTimeout(recargar, 4000);
 }
 
 /* ======================================================================
@@ -2779,6 +3535,21 @@ function monthlyFlow(){
   }
   return out;
 }
+/* barras chicas con etiqueta propia (meses, días sueltos): sin ejes ni tooltip,
+   son un apoyo del texto que tienen al lado, no el dato principal */
+function barsMini(rows, color, unit){
+  var max=1; rows.forEach(function(r){ if(r.val>max) max=r.val; });
+  return '<div class="bars-mini">'+rows.map(function(r){
+    var h=Math.round(r.val/max*100);
+    return '<div class="bm-col" title="'+esc(String(r.val))+esc(unit||"")+'">'+
+      '<div class="bm-track"><div class="bm-fill" style="height:'+(r.val?Math.max(6,h):0)+'%;background:'+color+'"></div></div>'+
+      '<span class="bm-lab">'+esc(r.label||"")+'</span>'+
+      (r.val?'<span class="bm-v">'+esc(String(r.val))+'</span>':'')+
+    '</div>';
+  }).join("")+'</div>';
+}
+/* relleno plano a propósito: un degradado sobre la barra compite con el largo,
+   que es el dato que hay que leer */
 function rankHTML(rows, color, fmt){
   var max=1;
   rows.forEach(function(r){ if(r.count>max) max=r.count; });
@@ -2786,7 +3557,7 @@ function rankHTML(rows, color, fmt){
     return '<div class="rank-row"><div class="rank-top"><span class="rank-lab">'+esc(r.label)+'</span>'+
       '<span class="rank-n">'+fmt(r)+'</span></div>'+
       '<div class="rank-bar"><div class="rank-fill" style="width:'+Math.round(r.count/max*100)+'%;'+
-      'background:linear-gradient(90deg,'+hexA(color,.45)+','+color+')"></div></div></div>';
+      'background:'+color+'"></div></div></div>';
   }).join("");
 }
 function dscCard(icon, title, sub, body){
@@ -2816,20 +3587,16 @@ function renderDescu(){
       '<div class="dsc-stat"><div class="n">'+(fs90.avgMin||"—")+'</div><div class="k">minutos<br>promedio</div></div>'+
       '<div class="dsc-stat"><div class="n">'+Math.round(fs90.totMin/60)+'</div><div class="k">horas totales<br>en flow</div></div>'+
     '</div>';
-    fbody+=rankHTML(fs90.acts.slice(0,8), "#9B8FC7", function(r){
+    fbody+=rankHTML(fs90.acts.slice(0,8), "var(--d1)", function(r){
       return r.count+(r.count===1?" vez":" veces")+(r.min?" · "+(r.min>=60?Math.round(r.min/60)+"h":r.min+"m"):"");
     });
     var mf=monthlyFlow();
     if(mf.filter(function(x){return x.flow>0;}).length>=2){
-      fbody+='<div class="chart" style="margin-top:18px">'+chartHTML({
-        title:"Días con flow por mes", type:"bar", unit:" días", color:"#7FB59B",
-        labels:mf.map(function(x){return x.label;}),
-        headVal:mf[mf.length-1].flow+" este mes",
-        data:mf.map(function(x){ return { date:null, val:x.flow }; })
-      })+'</div>';
+      fbody+='<h4 class="mini-t">Días con flow por mes</h4>'+
+        barsMini(mf.map(function(x){ return { label:x.label, val:x.flow }; }), "var(--d6)", "");
     }
   }
-  html+=dscCard("🌊","Qué te da flow", fs90.acts.length?"últimos 90 días":"", fbody);
+  html+=dscCard(iconSVG("flujo"),"Qué te da flow", fs90.acts.length?"últimos 90 días":"", fbody);
 
   /* --- qué disfrutás --- */
   var mbody='';
@@ -2841,15 +3608,17 @@ function renderDescu(){
       '<div class="dsc-stat"><div class="n">'+(ms90.avgInt!=null?ms90.avgInt.toFixed(1):"—")+'</div><div class="k">disfrute<br>promedio</div></div>'+
       '<div class="dsc-stat"><div class="n">'+ms90.daysWith+'</div><div class="k">días con<br>algo lindo</div></div>'+
     '</div>';
-    mbody+=rankHTML(ms90.cats.slice(0,8), "#C7B8E0", function(r){
+    mbody+=rankHTML(ms90.cats.slice(0,8), "var(--d3)", function(r){
       return r.count+(r.avgInt!=null?" · "+r.avgInt.toFixed(1)+"/10":"");
     });
-    mbody+='<div class="chart" style="margin-top:18px">'+chartHTML({
-      title:"Momentos por día", type:"bar", unit:"", color:"#C7B8E0",
-      data:seriesFor(14,function(d){ return momentsOf(d).filter(momentHasData).length; })
-    })+'</div>';
+    var por=seriesRange(14,0,function(d){ return momentsOf(d).filter(momentHasData).length; });
+    mbody+='<h4 class="mini-t">Momentos por día · últimas 2 semanas</h4>'+
+      barsMini(por.map(function(p){
+        var dd=parseISO(p.date);
+        return { label:(dd.getDate()%7===0||p===por[0]||p===por[por.length-1])?String(dd.getDate()):"", val:p.val||0 };
+      }), "var(--d1)", "");
   }
-  html+=dscCard("🌤️","Qué disfrutás", ms90.total?"últimos 90 días":"", mbody);
+  html+=dscCard(iconSVG("disfrute"),"Qué disfrutás", ms90.total?"últimos 90 días":"", mbody);
 
   /* --- tolerancia a la espera --- */
   var wbody='';
@@ -2864,13 +3633,13 @@ function renderDescu(){
       '<div class="dsc-stat"><div class="n">'+(ws30.avgHard!=null?ws30.avgHard.toFixed(1):"—")+'</div><div class="k">cuánto costó<br>(promedio)</div></div>'+
       '<div class="dsc-stat"><div class="n">'+ws30.streak+'</div><div class="k">racha<br>actual</div></div>'+
     '</div>';
-    if(ws30.kinds.length) wbody+=rankHTML(ws30.kinds.slice(0,6), "#C6AE76", function(r){
+    if(ws30.kinds.length) wbody+=rankHTML(ws30.kinds.slice(0,6), "var(--d2)", function(r){
       return r.count+(r.avgInt!=null?" · cuesta "+r.avgInt.toFixed(1):"");
     });
     if(trendTxt) wbody+='<p class="note" style="margin-top:14px">'+esc(trendTxt)+'</p>';
     if(ws30.last && ws30.last.txt) wbody+='<div class="dsc-find" style="margin-top:14px">Última: '+esc(ws30.last.txt)+'</div>';
   }
-  html+=dscCard("⏳","Tolerancia a la espera", ws30.count?"últimos 30 días":"", wbody);
+  html+=dscCard(iconSVG("espera"),"Tolerancia a la espera", ws30.count?"últimos 30 días":"", wbody);
 
   /* --- descubrimientos --- */
   var dc=discoveries();
@@ -2881,12 +3650,12 @@ function renderDescu(){
     dbody=dc.list.map(function(t){ return '<div class="dsc-find">'+t+'</div>'; }).join("")+
       '<p class="note" style="margin-top:12px">Son coincidencias en tus registros, no causas. Sirven para mirar, no para concluir.</p>';
   }
-  html+=dscCard("🔎","Descubrimientos", dc.days+" días", dbody);
+  html+=dscCard(iconSVG("lupa"),"Descubrimientos", dc.days+" días", dbody);
 
   /* --- un recuerdo --- */
   var mem=randomMemory();
   if(mem){
-    html+='<section class="card memory"><div class="card-head"><span class="ic">💭</span><h2>Un recuerdo</h2></div>'+
+    html+='<section class="card memory"><div class="card-head"><span class="ic">'+iconSVG("recuerdo")+'</span><h2>Un recuerdo</h2></div>'+
       '<div class="mem-t">'+esc(mem.m.t)+'</div>'+
       (mem.m.desc?'<div class="mem-d">'+esc(mem.m.desc)+'</div>':'')+
       '<div class="mem-when">'+(mem.m.cat?esc(mem.m.cat)+' · ':'')+daysAgo(mem.ds)+' · '+prettyDate(mem.ds)+'</div>'+
@@ -2977,8 +3746,30 @@ function initParticles(){
 /* ======================================================================
    INIT
    ====================================================================== */
+/* el brillo sigue al puntero y la onda nace donde tocaste; global, una sola vez */
+function initButtonFeel(){
+  document.addEventListener("pointermove", function(e){
+    var b=e.target.closest(".btn"); if(!b) return;
+    var r=b.getBoundingClientRect();
+    b.style.setProperty("--mx", (e.clientX-r.left)+"px");
+    b.style.setProperty("--my", (e.clientY-r.top)+"px");
+  }, { passive:true });
+  document.addEventListener("pointerdown", function(e){
+    var b=e.target.closest(".btn,.chip,.flow-opt,.rep-add"); if(!b || b.disabled) return;
+    if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var r=b.getBoundingClientRect(), d=Math.max(r.width,r.height)*2.1;
+    var ink=document.createElement("span");
+    ink.className="btn-ink";
+    ink.style.cssText="width:"+d+"px;height:"+d+"px;left:"+(e.clientX-r.left)+"px;top:"+(e.clientY-r.top)+"px";
+    if(getComputedStyle(b).position==="static") b.style.position="relative";
+    b.appendChild(ink);
+    setTimeout(function(){ if(ink.parentNode) ink.parentNode.removeChild(ink); }, 600);
+  }, { passive:true });
+}
+
 function init(){
   renderTabbar();
+  initButtonFeel();
   renderHoy();
   bindHoy();
   initParticles();

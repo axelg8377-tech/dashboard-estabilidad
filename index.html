@@ -43,6 +43,17 @@
   --drive-border:rgba(224,145,63,.20);
   --noise-tint:rgba(236,233,242,.03);
 
+  /* Superficies OPACAS.
+     Al sacar el backdrop-filter quedaron a la vista los dos halos morados del fondo
+     (.glow), que antes el desenfoque disolvía: se veían como manchas moradas en
+     media tarjeta y en la otra media no. Con superficies opacas el fondo no
+     atraviesa nada. La sensación de vidrio la dan el borde y la luz de arriba. */
+  --card-1:#17161C;
+  --card-calm:#16141E;
+  --card-drive:#1A1512;
+  --card-noise:#141319;
+  --tile:#131219;
+
   /* series de datos — generadas en OKLCH dentro de la banda del modo oscuro y
      validadas: pasan banda de luminosidad, piso de croma, separación para
      daltonismo (ΔE 8.5 deutan) y contraste contra la superficie. */
@@ -73,7 +84,7 @@ body{
 }
 /* ambient background */
 #particles{position:fixed;inset:0;z-index:0;pointer-events:none}
-.glow{position:fixed;z-index:0;pointer-events:none;filter:blur(90px);opacity:.5;border-radius:50%}
+.glow{position:fixed;z-index:0;pointer-events:none;filter:blur(110px);opacity:.34;border-radius:50%}
 .glow.a{top:-140px;left:-80px;width:340px;height:340px;background:radial-gradient(circle,#3a2f5e,transparent 70%)}
 .glow.b{bottom:-160px;right:-100px;width:380px;height:380px;background:radial-gradient(circle,#2a2450,transparent 70%)}
 
@@ -92,7 +103,8 @@ body{
    la app va más rápida. El blur queda solo donde es una capa fija y chica: la barra
    de pestañas y el fondo del modal. */
 .card{
-  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.032));
+  background:var(--card-1);
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.05);
   border:1px solid var(--border);
   border-radius:var(--r-lg);
   padding:18px 18px;
@@ -122,11 +134,11 @@ body{
 .sec-note{font-size:12.5px;line-height:1.5}
 
 /* calma — el default: frío, difuso, con aire */
-.sec.dom-calm{background:var(--calm-surface);border-color:var(--calm-border);padding:18px 18px 20px}
+.sec.dom-calm{background:var(--card-calm);border-color:var(--calm-border);padding:18px 18px 20px}
 .sec.dom-calm .card-head .ic{background:linear-gradient(145deg,rgba(155,143,199,.20),rgba(199,184,224,.06))}
 
 /* impulso — cálido, compacto, con un carril de luz a la izquierda */
-.sec.dom-drive{background:var(--drive-surface);border-color:var(--drive-border);
+.sec.dom-drive{background:var(--card-drive);border-color:var(--drive-border);
   border-radius:var(--r-md);padding:15px 16px 16px;
   box-shadow:0 14px 34px -22px rgba(0,0,0,.75)}
 .sec.dom-drive::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:2px;border-radius:2px;
@@ -141,7 +153,7 @@ body{
   background:rgba(224,145,63,.12);border:1px solid rgba(224,145,63,.22);padding:3px 7px;border-radius:6px;flex:0 0 auto}
 
 /* ruido — ni cálido ni frío: apagado a propósito, no compite */
-.sec.dom-noise{background:var(--noise-tint);border-color:rgba(236,233,242,.09)}
+.sec.dom-noise{background:var(--card-noise);border-color:rgba(236,233,242,.09)}
 .sec.dom-noise .card-head .ic{background:rgba(236,233,242,.06)}
 .sec.dom-noise .card-head .ic svg{stroke:var(--muted)}
 .card-head h2{font-size:15px;font-weight:600;letter-spacing:.3px}
@@ -246,6 +258,21 @@ select:focus{outline:none;border-color:var(--accent)}
   cursor:pointer;padding:2px 6px;border-radius:6px;transition:.2s}
 .scale-undo:hover{background:rgba(155,143,199,.14)}
 .scale-undo[hidden]{display:none}
+.snd-list{margin-top:4px}
+.snd-opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;font-family:inherit;
+  background:var(--tile);border:1px solid var(--border);border-radius:var(--r-md);
+  padding:12px 14px;margin-bottom:8px;color:var(--text);min-height:44px;transition:.22s var(--ease)}
+.snd-opt:hover{border-color:var(--border-2);background:var(--surface-2)}
+.snd-opt.on{border-color:var(--accent);background:rgba(155,143,199,.13)}
+.snd-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.snd-tx b{font-size:14px;font-weight:600}
+.snd-tx span{font-size:11.5px;color:var(--muted-2)}
+.snd-play{width:26px;height:26px;flex:0 0 26px;border-radius:50%;border:1px solid var(--border-2);
+  position:relative;transition:.22s var(--ease)}
+.snd-play::after{content:"";position:absolute;left:9px;top:7.5px;width:0;height:0;
+  border-left:8px solid var(--muted);border-top:5.5px solid transparent;border-bottom:5.5px solid transparent}
+.snd-opt.on .snd-play{border-color:var(--accent);background:rgba(155,143,199,.2)}
+.snd-opt.on .snd-play::after{border-left-color:var(--accent-2)}
 .vol-row{margin-top:16px;padding-top:16px;border-top:1px solid rgba(199,184,224,.08)}
 .vol-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;font-size:13px;color:var(--muted)}
 .vol-val{color:var(--accent-2);font-weight:600;font-variant-numeric:tabular-nums}
@@ -267,7 +294,7 @@ input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:tran
 .reflect textarea::placeholder{color:var(--muted-2)}
 
 /* victoria */
-.card.victory{background:linear-gradient(135deg,rgba(155,143,199,.16),rgba(199,184,224,.06));border-color:var(--border-2)}
+.card.victory{background:#1D1A29;border-color:var(--border-2)}
 .card.victory .card-head .ic{background:linear-gradient(135deg,var(--accent),var(--accent-2))}
 .victory input{width:100%;background:rgba(0,0,0,.18);border:1px solid var(--border-2);color:var(--text);
   border-radius:var(--r-md);padding:14px 16px;font-size:15.5px;font-family:inherit;transition:.25s}
@@ -362,7 +389,7 @@ input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:tran
 /* barras chicas de apoyo (Descubrí) */
 /* resumen del mes */
 .ms-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.ms-cell{background:rgba(0,0,0,.16);border:1px solid var(--border);border-radius:var(--r-md);padding:13px 8px;text-align:center}
+.ms-cell{background:var(--tile);border:1px solid var(--border);border-radius:var(--r-md);padding:13px 8px;text-align:center}
 .ms-n{font-size:22px;font-weight:600;color:var(--accent-2);line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
 .ms-n small{font-size:12px;font-weight:400;color:var(--muted-2)}
 .ms-k{font-size:10.5px;color:var(--muted);margin-top:5px;line-height:1.32}
@@ -434,7 +461,7 @@ input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:tran
 
 /* ============ streaks ============ */
 .streak-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.streak{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:15px 15px;transition:.3s var(--ease)}
+.streak{background:var(--tile);border:1px solid var(--border);border-radius:var(--r-md);padding:15px 15px;transition:.3s var(--ease)}
 .streak:hover{border-color:var(--border-2);transform:translateY(-2px)}
 .streak .em{font-size:20px;height:22px;display:flex;align-items:center}
 .streak .em svg{width:19px;height:19px;fill:none;stroke:var(--muted-2);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -443,9 +470,12 @@ input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:tran
 .streak .big{font-size:27px;font-weight:600;margin-top:6px;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
 .streak .big small{font-size:13px;color:var(--muted);font-weight:400;margin-left:3px}
 .streak .lab{font-size:12px;color:var(--muted);margin-top:2px}
-/* una racha de 0 no puede verse igual que una de 20 */
-.streak.zero{opacity:.52;background:none}
-.streak.zero .big{color:var(--muted-2)}
+/* una racha de 0 no puede verse igual que una de 20, pero tampoco puede quedar
+   ilegible: con todas en cero la pantalla entera se apagaba */
+.streak.zero{background:none;border-color:rgba(199,184,224,.09)}
+.streak.zero .lab{color:var(--muted-2)}
+.streak.zero .big{color:rgba(236,233,242,.30)}
+.streak.zero .em svg{stroke:rgba(236,233,242,.22)}
 .streak.l1{border-color:rgba(194,128,63,.22)}
 .streak.l2{border-color:rgba(224,145,63,.30);background:linear-gradient(160deg,rgba(224,145,63,.07),transparent 70%)}
 .streak.l3{border-color:rgba(242,147,47,.42);background:linear-gradient(160deg,rgba(242,147,47,.12),transparent 72%)}
@@ -459,7 +489,7 @@ input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:tran
 .cons-rest[hidden]{display:none}
 
 /* ============ reporte semanal ============ */
-.card.report{background:linear-gradient(135deg,rgba(155,143,199,.13),rgba(199,184,224,.04));border-color:var(--border-2)}
+.card.report{background:#1B1826;border-color:var(--border-2)}
 .rep-score{display:flex;align-items:baseline;gap:10px;margin:2px 0 16px;flex-wrap:wrap}
 .rep-big{font-size:34px;font-weight:600;letter-spacing:-1px;font-variant-numeric:tabular-nums}
 .rep-cap{font-size:12.5px;color:var(--muted)}
@@ -719,7 +749,7 @@ input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:tran
   background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 8px 22px -10px rgba(155,143,199,.8)}
 
 .rep-list{margin-top:6px}
-.rep-card{position:relative;background:rgba(0,0,0,.16);border:1px solid var(--border);
+.rep-card{position:relative;background:var(--tile);border:1px solid var(--border);
   border-radius:var(--r-md);padding:14px 14px 16px;margin-top:12px;animation:tabIn .35s var(--ease)}
 .rep-card .rich-lab:first-of-type{margin-top:0}
 .rep-del{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:9px;border:1px solid var(--border);
@@ -733,7 +763,7 @@ input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:tran
 .mom-card .rep-del{top:10px;right:10px}
 .mom-card .mom-title{padding-right:34px}
 /* momento ya anotado: una línea, no un formulario */
-.mom-done{padding:0;background:rgba(0,0,0,.13)}
+.mom-done{padding:0;background:var(--tile)}
 .mom-open{display:flex;flex-direction:column;gap:5px;width:100%;text-align:left;background:none;border:none;
   font-family:inherit;color:inherit;padding:13px 40px 13px 14px;cursor:pointer;border-radius:var(--r-md);transition:.22s var(--ease)}
 .mom-open:hover{background:rgba(199,184,224,.05)}
@@ -757,7 +787,7 @@ input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:tran
 
 /* ============ descubrí ============ */
 .dsc-hero{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
-.dsc-stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);
+.dsc-stat{background:var(--tile);border:1px solid var(--border);border-radius:var(--r-md);
   padding:15px 10px;text-align:center}
 .dsc-stat .n{font-size:25px;font-weight:600;color:var(--accent-2);font-variant-numeric:tabular-nums;line-height:1.1}
 .dsc-stat .k{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.3}
@@ -767,10 +797,10 @@ input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:tran
 .rank-n{font-size:12px;color:var(--muted);flex:0 0 auto;font-variant-numeric:tabular-nums}
 .rank-bar{height:9px;border-radius:6px;background:rgba(199,184,224,.1);overflow:hidden}
 .rank-fill{height:100%;border-radius:6px;transition:width .7s var(--ease)}
-.dsc-find{background:rgba(0,0,0,.16);border:1px solid var(--border);border-left:2px solid var(--accent);
+.dsc-find{background:var(--tile);border:1px solid var(--border);border-left:2px solid var(--accent);
   border-radius:var(--r-sm);padding:12px 14px;margin-bottom:10px;font-size:13.5px;line-height:1.55;color:var(--text)}
 .dsc-find b{color:var(--accent-2);font-weight:600}
-.memory{background:linear-gradient(135deg,rgba(155,143,199,.16),rgba(199,184,224,.05));border-color:var(--border-2)}
+.memory{background:#1C1927;border-color:var(--border-2)}
 .memory .mem-t{font-size:17px;color:var(--text);line-height:1.4}
 .memory .mem-d{font-size:13.5px;color:var(--muted);margin-top:7px;line-height:1.5}
 .memory .mem-when{font-size:12px;color:var(--muted-2);margin-top:11px;letter-spacing:.2px}
@@ -1058,7 +1088,7 @@ var LEMA_SUGGESTIONS = [
   "Volvé a lo simple.",
   "Estás acá. Con eso empieza.",
 ];
-var APP_VERSION = "4.1";
+var APP_VERSION = "4.2";
 
 /* ======================================================================
    STORE — LocalStorage
@@ -1066,7 +1096,7 @@ var APP_VERSION = "4.1";
 var KEY = "estabilidad_v1";
 var DEFAULT_CONFIG = { nombre:"", horaDormir:"23:30", horaDespertar:"07:00",
   paginasObjetivo:15, minMeditacion:10, minTrabajo:90,
-  focusPin:"", focusDefaultMin:25, soundFocus:true, soundAmbient:false, lema:"", volumen:70 };
+  focusPin:"", focusDefaultMin:25, soundFocus:true, soundAmbient:false, lema:"", volumen:70, soundKind:"lluvia" };
 
 var state = load();
 rebuildItemMap();
@@ -2810,7 +2840,8 @@ function renderRachas(){
       '<div class="em">'+iconSVG("fuego")+'</div>'+
       '<div class="big">'+n+' <small>'+(n===1?"día":"días")+'</small></div>'+
       '<div class="lab">'+esc(streakLabel(id))+'</div>'+
-      (n===0 && h.best>0 ? '<div class="st-best">récord '+h.best+'</div>' : '')+
+      /* "récord 1" no le dice nada a nadie: solo se muestra si hubo una racha real */
+      (n===0 && h.best>=2 ? '<div class="st-best">récord '+h.best+' días</div>' : '')+
       '</div>';
   });
   html+='</div></section>';
@@ -2849,6 +2880,14 @@ function renderConfig(){
     '<div class="field"><label>Duración por defecto (minutos)</label><input type="number" min="1" data-cfg="focusDefaultMin" value="'+esc(c.focusDefaultMin)+'"></div>'+
     '<label class="cfg-toggle"><input type="checkbox" id="cfgSoundFocus"'+(c.soundFocus?" checked":"")+'><span>Sonido durante el foco (entrada, fondo continuo y cierre)</span></label>'+
     '<label class="cfg-toggle"><input type="checkbox" id="cfgSoundAmbient"'+(c.soundAmbient?" checked":"")+'><span>Sonido ambiente mientras usás la app</span></label>'+
+    '<div class="snd-list" id="sndList">'+
+      '<p class="note" style="margin:14px 0 10px">Elegí el fondo. Tocá cualquiera para escucharlo.</p>'+
+      SOUNDS.map(function(s){
+        return '<button type="button" class="snd-opt'+(soundKind()===s.id?" on":"")+'" data-snd="'+s.id+'">'+
+          '<span class="snd-tx"><b>'+esc(s.name)+'</b><span>'+esc(s.desc)+'</span></span>'+
+          '<span class="snd-play" aria-hidden="true"></span></button>';
+      }).join("")+
+    '</div>'+
     '<div class="vol-row"><div class="vol-top"><span>Volumen</span><span class="vol-val" id="volVal">'+
       (typeof c.volumen==="number"?c.volumen:70)+'%</span></div>'+
       '<input type="range" id="cfgVol" class="vol-range" min="0" max="100" step="5" value="'+
@@ -2909,6 +2948,17 @@ function renderConfig(){
   };
   var pr=v.querySelector("#cfgProbar");
   if(pr) pr.onclick=probarSonido;
+  var sl=v.querySelector("#sndList");
+  if(sl) sl.onclick=function(e){
+    var b=e.target.closest("[data-snd]"); if(!b) return;
+    var id=b.getAttribute("data-snd");
+    state.config.soundKind=id; save();
+    sl.querySelectorAll(".snd-opt").forEach(function(x){ x.classList.toggle("on", x===b); });
+    // se escucha al toque: si ya había algo sonando se cambia, si no se hace una muestra
+    if(ambient){ ambientStop(); ambientStart(); }
+    else if(focusPad){ focusSoundStop(); focusSoundStart(); }
+    else muestraSonido(id);
+  };
   var lc=v.querySelector("#lemaChips");
   if(lc) lc.onclick=function(e){ var b=e.target.closest(".chip"); if(!b) return;
     var txt=b.getAttribute("data-lema");
@@ -3126,6 +3176,19 @@ function probarSonido(){
   var v=volFactor();
   tone(523.25,0.5,0.16*v,0); tone(783.99,0.6,0.12*v,0.14);
 }
+/* muestra de 7 segundos del ambiente elegido, para poder comparar sin activarlo */
+var muestra=null, muestraT=null;
+function muestraSonido(kind){
+  audio();
+  if(muestra){ stopPad(muestra); muestra=null; }
+  if(muestraT){ clearTimeout(muestraT); muestraT=null; }
+  muestra=makeAmbience(kind, 0.10);
+  muestraT=setTimeout(function(){ stopPad(muestra); muestra=null; muestraT=null; }, 7000);
+}
+function muestraStop(){
+  if(muestraT){ clearTimeout(muestraT); muestraT=null; }
+  if(muestra){ stopPad(muestra); muestra=null; }
+}
 function tone(freq, dur, gain, when){
   var a=audio(); if(!a) return;
   var t0=a.currentTime+(when||0);
@@ -3165,49 +3228,130 @@ function ruidoBuffer(a){
   }
   a.__noise=buf; return buf;
 }
-function makePad(targetGain){
+/* Cinco ambientes, todos sintetizados en el momento: cero archivos, cero red.
+   Todos con energía entre 300 y 4000 Hz, que es lo que un parlante de teléfono
+   puede reproducir. */
+var SOUNDS=[
+  { id:"lluvia", name:"Lluvia",      desc:"Lluvia pareja sobre el techo" },
+  { id:"olas",   name:"Olas",        desc:"Mar que entra y se retira" },
+  { id:"cuenco", name:"Cuencos",     desc:"Campanas espaciadas, casi silencio" },
+  { id:"pad",    name:"Cuerdas",     desc:"Un acorde sostenido, cálido" },
+  { id:"viento", name:"Viento",      desc:"Aire entre los árboles" }
+];
+function soundKind(){
+  var k=state.config.soundKind;
+  return SOUNDS.some(function(s){ return s.id===k; }) ? k : "lluvia";
+}
+function fuenteRuido(a, destino){
+  var n=a.createBufferSource(); n.buffer=ruidoBuffer(a); n.loop=true; n.connect(destino); n.start();
+  return n;
+}
+/* Devuelve siempre { a, master, target, nodos[], timers[] } para que stopPad no
+   tenga que saber qué ambiente está sonando. */
+function makeAmbience(kind, targetGain){
   var a=audio(); if(!a) return null;
   var g0=targetGain*volFactor();
   var master=a.createGain(); master.connect(a.destination);
   master.gain.setValueAtTime(0.0001, a.currentTime);
-  master.gain.linearRampToValueAtTime(g0, a.currentTime+2.4);
-  var lp=a.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=2400; lp.Q.value=0.6; lp.connect(master);
+  master.gain.linearRampToValueAtTime(g0, a.currentTime+2.2);
+  var p={ a:a, master:master, target:g0, nodos:[], timers:[] };
+  function reg(n){ p.nodos.push(n); return n; }
 
-  // A3 · E4 · A4 · C#5 — registro donde un parlante de celular sí responde
-  var voices=[[220,0.34],[329.63,0.22],[440,0.15],[554.37,0.08]];
-  var oscs=voices.map(function(v,i){
-    var o=a.createOscillator(); o.type="triangle"; o.frequency.value=v[0];
-    o.detune.value=(i%2?4:-4)+(Math.random()*4-2);
-    var g=a.createGain(); g.gain.value=v[1];
-    o.connect(g); g.connect(lp); o.start(); return o;
-  });
-
-  // marea: ruido rosa por un pasabanda que se abre y cierra muy despacio
-  var noise=a.createBufferSource(); noise.buffer=ruidoBuffer(a); noise.loop=true;
-  var bp=a.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=620; bp.Q.value=1.1;
-  var ng=a.createGain(); ng.gain.value=g0*0.55;
-  noise.connect(bp); bp.connect(ng); ng.connect(master);
-  var sweep=a.createOscillator(); sweep.type="sine"; sweep.frequency.value=0.045;   // ~22 s
-  var sweepG=a.createGain(); sweepG.gain.value=260;
-  sweep.connect(sweepG); sweepG.connect(bp.frequency); sweep.start();
-  noise.start();
-
-  // respiración del conjunto
-  var lfo=a.createOscillator(); lfo.type="sine"; lfo.frequency.value=0.07;
-  var lfoG=a.createGain(); lfoG.gain.value=g0*0.38;
-  lfo.connect(lfoG); lfoG.connect(master.gain); lfo.start();
-
-  return { a:a, master:master, oscs:oscs, lfo:lfo, sweep:sweep, noise:noise, target:g0 };
+  if(kind==="lluvia"){
+    // cuerpo de la lluvia: ruido con los graves y los agudos recortados
+    var hp=a.createBiquadFilter(); hp.type="highpass"; hp.frequency.value=440;
+    var lp=a.createBiquadFilter(); lp.type="lowpass";  lp.frequency.value=5200;
+    var g=a.createGain(); g.gain.value=1.0;
+    hp.connect(lp); lp.connect(g); g.connect(master);
+    reg(fuenteRuido(a, hp));
+    // gotas sueltas: una segunda capa aguda que late apenas
+    var bp=a.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=2600; bp.Q.value=0.8;
+    var gg=a.createGain(); gg.gain.value=0.22;
+    bp.connect(gg); gg.connect(master);
+    reg(fuenteRuido(a, bp));
+    var l=a.createOscillator(); l.type="sine"; l.frequency.value=0.13;
+    var lg=a.createGain(); lg.gain.value=0.09;
+    l.connect(lg); lg.connect(gg.gain); l.start(); reg(l);
+  }
+  else if(kind==="olas"){
+    var lpo=a.createBiquadFilter(); lpo.type="lowpass"; lpo.frequency.value=1500; lpo.Q.value=0.5;
+    var go=a.createGain(); go.gain.value=0.45;
+    lpo.connect(go); go.connect(master);
+    reg(fuenteRuido(a, lpo));
+    // la ola: la amplitud sube y baja cada ~13 s, no el filtro (eso era el silbido)
+    var lo=a.createOscillator(); lo.type="sine"; lo.frequency.value=0.075;
+    var log=a.createGain(); log.gain.value=0.42;
+    lo.connect(log); log.connect(go.gain); lo.start(); reg(lo);
+    var lo2=a.createOscillator(); lo2.type="sine"; lo2.frequency.value=0.031;
+    var log2=a.createGain(); log2.gain.value=0.18;
+    lo2.connect(log2); log2.connect(go.gain); lo2.start(); reg(lo2);
+  }
+  else if(kind==="cuenco"){
+    // fondo casi inaudible + una campana cada 14-24 s
+    var lpc=a.createBiquadFilter(); lpc.type="lowpass"; lpc.frequency.value=900;
+    var gc=a.createGain(); gc.gain.value=0.10;
+    lpc.connect(gc); gc.connect(master);
+    reg(fuenteRuido(a, lpc));
+    var base=[329.63, 392, 261.63];
+    var idx=0;
+    function campana(){
+      if(!p.vivo) return;
+      var f0=base[idx%base.length]; idx++;
+      var t0=a.currentTime;
+      [[1,0.5],[2.76,0.22],[5.4,0.10]].forEach(function(r){    // ratios de cuenco, no armónicos
+        var o=a.createOscillator(); o.type="sine"; o.frequency.value=f0*r[0];
+        var g2=a.createGain();
+        g2.gain.setValueAtTime(0.0001,t0);
+        g2.gain.linearRampToValueAtTime(r[1],t0+0.02);
+        g2.gain.exponentialRampToValueAtTime(0.0001,t0+7.5);
+        o.connect(g2); g2.connect(master); o.start(t0); o.stop(t0+8);
+      });
+      p.timers.push(setTimeout(campana, 14000+Math.random()*10000));
+    }
+    p.vivo=true;
+    p.timers.push(setTimeout(campana, 900));
+  }
+  else if(kind==="pad"){
+    var lpp=a.createBiquadFilter(); lpp.type="lowpass"; lpp.frequency.value=2200; lpp.Q.value=0.5;
+    lpp.connect(master);
+    [[220,0.30],[329.63,0.20],[440,0.13],[554.37,0.07]].forEach(function(v,i){
+      var o=a.createOscillator(); o.type="triangle"; o.frequency.value=v[0];
+      o.detune.value=(i%2?5:-5);
+      var g3=a.createGain(); g3.gain.value=v[1];
+      o.connect(g3); g3.connect(lpp); o.start(); reg(o);
+    });
+    var lp2=a.createOscillator(); lp2.type="sine"; lp2.frequency.value=0.06;
+    var lpg=a.createGain(); lpg.gain.value=g0*0.30;
+    lp2.connect(lpg); lpg.connect(master.gain); lp2.start(); reg(lp2);
+  }
+  else { // viento
+    var bpv=a.createBiquadFilter(); bpv.type="bandpass"; bpv.frequency.value=900; bpv.Q.value=0.55;
+    var gv=a.createGain(); gv.gain.value=0.7;
+    bpv.connect(gv); gv.connect(master);
+    reg(fuenteRuido(a, bpv));
+    // ráfagas: se mueve la amplitud, muy despacio y con dos ritmos distintos
+    var v1=a.createOscillator(); v1.type="sine"; v1.frequency.value=0.05;
+    var v1g=a.createGain(); v1g.gain.value=0.35;
+    v1.connect(v1g); v1g.connect(gv.gain); v1.start(); reg(v1);
+    var v2=a.createOscillator(); v2.type="sine"; v2.frequency.value=0.017;
+    var v2g=a.createGain(); v2g.gain.value=0.22;
+    v2.connect(v2g); v2g.connect(gv.gain); v2.start(); reg(v2);
+  }
+  return p;
 }
+function makePad(targetGain){ return makeAmbience(soundKind(), targetGain); }
 function stopPad(p){
   if(!p) return;
+  p.vivo=false;
+  (p.timers||[]).forEach(function(t){ clearTimeout(t); });
   try{
     var t=p.a.currentTime;
     p.master.gain.cancelScheduledValues(t);
     p.master.gain.setValueAtTime(Math.max(0.0001,p.target), t);
     p.master.gain.linearRampToValueAtTime(0.0001, t+1.1);
     setTimeout(function(){
-      try{ p.oscs.forEach(function(o){o.stop();}); p.lfo.stop(); p.sweep.stop(); p.noise.stop(); }catch(e){}
+      (p.nodos||[]).forEach(function(n){ try{ n.stop(); }catch(e){} });
+      try{ p.master.disconnect(); }catch(e){}
     }, 1300);
   }catch(e){}
 }
@@ -3365,6 +3509,7 @@ function openFocusSetup(){
   };
 }
 function startFocus(sec, label){
+  muestraStop();
   closeModal();
   focus.active=true; focus.totalSec=sec; focus.endTime=Date.now()+sec*1000; focus.label=label||"";
   focusEl().classList.add("open");
@@ -3884,6 +4029,7 @@ function renderTabbar(){
   });
 }
 function switchTab(id){
+  if(current==="config" && id!=="config") muestraStop();
   current=id;
   document.querySelectorAll(".tab-view").forEach(function(v){ v.classList.remove("active"); });
   document.getElementById("view-"+id).classList.add("active");

@@ -58,6 +58,15 @@
      validadas: pasan banda de luminosidad, piso de croma, separación para
      daltonismo (ΔE 8.5 deutan) y contraste contra la superficie. */
   --d1:#8F6EDB; --d2:#C97409; --d3:#12A195; --d4:#DD435D; --d5:#3778D7; --d6:#47A83E;
+  /* semáforo del Camino — colores de ESTADO, reservados: no se reusan para nada más.
+     El ámbar es más profundo que el del clima de impulso (#E0913F) y que el del
+     amanecer (#E0A45C) justo para que no compitan cuando aparecen en la misma
+     pantalla. Los tres pasan banda de luminosidad, piso de croma, separación para
+     daltonismo (ΔE 8.7 deutan / 15.4 normal) y contraste contra la tarjeta. */
+  --sem-verde:#3FA372;
+  --sem-aviso:#BC8420;
+  --sem-alto:#C8443F;
+  --sem-gris:#8B8799;
   --st-green:#6E9E7E;
   --st-yellow:#C6AE76;
   --st-orange:#C08A5E;
@@ -159,6 +168,277 @@ body{
 .card-head h2{font-size:15px;font-weight:600;letter-spacing:.3px}
 .card-head .sub{margin-left:auto;font-size:12px;color:var(--muted-2)}
 
+/* ============ los tres momentos del día ============
+   Doce secciones del mismo peso no son jerarquía, son una lista. Cada bloque
+   tiene su propia temperatura de luz y el de la hora actual se separa del resto:
+   a las 8 de la mañana no hay nada que reflexionar, a las 23 no hay nada que
+   desayunar. Los otros dos quedan a la vista, plegados, por si querés volver. */
+.fase{position:relative;margin-bottom:26px}
+.fase:last-of-type{margin-bottom:14px}
+.fase-hdr{display:flex;align-items:center;gap:10px;padding:0 4px 12px;margin-bottom:4px;
+  border-bottom:1px solid rgba(199,184,224,.10)}
+.fase-hdr h2{font-size:12px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;
+  color:var(--muted);white-space:nowrap}
+.fase-ic{width:22px;height:22px;flex:0 0 22px;display:grid;place-items:center}
+.fase-ic svg{width:20px;height:20px;fill:none;stroke:var(--muted-2);stroke-width:1.5;
+  stroke-linecap:round;stroke-linejoin:round;transition:stroke .5s var(--ease)}
+.fase-sum{margin-left:auto;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.fase-now{font-size:10px;font-weight:600;letter-spacing:.9px;text-transform:uppercase;
+  padding:3px 8px;border-radius:99px;color:var(--bg);background:var(--fase-luz)}
+/* el bloque que estás viviendo: más luz, más contraste, y sus tarjetas despiertan */
+.fase.now .fase-hdr{border-bottom-color:var(--fase-linea)}
+.fase.now .fase-hdr h2{color:var(--text)}
+.fase.now .fase-ic svg{stroke:var(--fase-luz)}
+.fase.now .fase-sum{color:var(--fase-luz)}
+/* el bloque que no estás viviendo se atenúa, pero SOLO sus tarjetas: bajarle la
+   opacidad al encabezado dejaba su título en 4,2:1 contra el fondo, abajo del
+   mínimo de 4,5. El texto que ordena la pantalla nunca puede ser el que menos se lee. */
+.fase:not(.now) .sec{opacity:.74;transition:opacity .4s var(--ease)}
+.fase:not(.now):hover .sec,.fase:not(.now):focus-within .sec{opacity:1}
+/* la luz de cada momento: cálida al despertar, plena al mediodía, fría de noche */
+.fase[data-fase="despertar"]{--fase-luz:#E0A45C;--fase-linea:rgba(224,164,92,.30)}
+.fase[data-fase="dia"]      {--fase-luz:#C7B8E0;--fase-linea:rgba(199,184,224,.30)}
+.fase[data-fase="cierre"]   {--fase-luz:#8FA6D8;--fase-linea:rgba(143,166,216,.30)}
+
+/* ============ CAMINO ============ */
+.cam-intro{text-align:center;padding:44px 22px 34px}
+.cam-intro-ic{display:block;margin:0 auto 18px;width:42px;height:42px}
+.cam-intro-ic svg{width:42px;height:42px;fill:none;stroke:var(--accent);stroke-width:1.3;
+  stroke-linecap:round;stroke-linejoin:round}
+.cam-intro h2{font-size:20px;font-weight:600;margin-bottom:14px;text-wrap:balance}
+.cam-intro p{font-size:14.5px;line-height:1.6;color:var(--muted);max-width:34ch;margin:0 auto 14px;text-wrap:pretty}
+.cam-intro-2{font-size:13px !important;color:var(--muted-2) !important;margin-bottom:24px !important}
+
+/* el semáforo: superficie opaca (nunca translúcida sobre los halos del fondo),
+   con una banda de color arriba que da el estado sin depender de que se lea el color */
+.sem-card{background:var(--card-1);border:1px solid var(--border);border-radius:var(--r-lg);
+  padding:20px 18px;margin-bottom:16px;position:relative;overflow:hidden;
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.05)}
+.sem-card::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--sem-c)}
+.sem-verde{--sem-c:var(--sem-verde)}
+.sem-amarillo{--sem-c:var(--sem-aviso)}
+.sem-rojo{--sem-c:var(--sem-alto)}
+.sem-gris,.sem-sin{--sem-c:var(--sem-gris)}
+.sem-top{display:flex;align-items:center;gap:11px;margin-bottom:14px}
+.sem-ic{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center}
+.sem-ic svg{width:24px;height:24px;fill:none;stroke:var(--sem-c);stroke-width:1.9;
+  stroke-linecap:round;stroke-linejoin:round}
+.sem-palabra{font-size:16.5px;font-weight:600;letter-spacing:.2px;color:var(--sem-c)}
+.sem-detalle{font-size:14px;line-height:1.6;color:var(--muted);margin-bottom:8px;text-wrap:pretty}
+.sem-suave{color:var(--muted-2);font-size:13px}
+.sem-caidas{list-style:none;display:flex;flex-direction:column;gap:9px;margin-bottom:4px}
+.sem-caidas li{font-size:13.5px;line-height:1.55;color:var(--muted);padding-left:13px;position:relative}
+.sem-caidas li::before{content:"";position:absolute;left:0;top:8px;width:5px;height:5px;
+  border-radius:50%;background:var(--sem-c)}
+.sem-caidas b{color:var(--text);font-weight:600}
+.sem-caidas span{color:var(--muted-2)}
+/* el contrato: lo escribió Axel, va con su fecha y con letra de cita, no de aviso */
+.sem-contrato{margin-top:16px;padding:14px 16px;border-radius:var(--r-md);background:var(--tile);
+  border-left:2px solid var(--sem-c)}
+.sem-contrato-h{font-size:11px;letter-spacing:.9px;text-transform:uppercase;color:var(--muted-2);margin-bottom:8px}
+.sem-contrato blockquote{font-size:14.5px;line-height:1.6;color:var(--text);font-style:italic;text-wrap:pretty}
+.sem-voz{margin-top:16px;padding-top:15px;border-top:1px solid rgba(199,184,224,.1)}
+.sem-voz p{font-size:14.5px;line-height:1.62;color:var(--accent-2);text-wrap:pretty}
+.sem-acc{margin-top:16px}
+.sem-acc .btn{width:100%}
+
+.cam-card .card-head{align-items:flex-start}
+.cam-edit{margin-left:auto;background:none;border:none;color:var(--muted-2);font-size:12.5px;
+  font-family:inherit;cursor:pointer;padding:2px 4px;text-decoration:underline;text-underline-offset:3px}
+.cam-edit:hover{color:var(--accent-2)}
+.cam-prop{font-size:16px;line-height:1.5;font-weight:500;margin-bottom:12px;text-wrap:pretty}
+.cam-porque{font-size:13.5px;line-height:1.62;color:var(--muted);text-wrap:pretty}
+
+/* líneas rojas: punto + etiqueta + números + palabra. La palabra es la que manda. */
+.lr-list{list-style:none;display:flex;flex-direction:column;gap:2px}
+.lr-list li{display:flex;align-items:center;gap:10px;padding:10px 2px;min-height:44px;
+  border-bottom:1px solid rgba(199,184,224,.06)}
+.lr-list li:last-child{border-bottom:none}
+.lr-punto{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:var(--lr-c,var(--muted-2))}
+.lr-lab{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lr-sem{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;flex:0 0 auto}
+.lr-est{font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--lr-c,var(--muted-2));
+  flex:0 0 auto;min-width:74px;text-align:right}
+.lr-ok{--lr-c:var(--sem-verde)}
+.lr-mejor{--lr-c:var(--sem-verde)}
+.lr-aviso{--lr-c:var(--sem-aviso)}
+.lr-mal{--lr-c:var(--sem-alto)}
+.lr-sin{--lr-c:var(--sem-gris)}
+
+/* tramos */
+.tramos{margin-top:26px}
+.tr-head{display:flex;align-items:center;gap:10px;padding:0 4px 12px;margin-bottom:12px;
+  border-bottom:1px solid rgba(199,184,224,.10)}
+.tr-head h2{font-size:12px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
+.tr-head .btn{margin-left:auto}
+.tr-head-2{margin-top:22px}
+.tr-tope{margin-left:auto;font-size:11.5px;color:var(--muted-2)}
+.tr-vacio{font-size:13.5px;line-height:1.6;color:var(--muted-2);padding:0 4px 8px;text-wrap:pretty}
+.tr-leyenda{font-size:12px;line-height:1.55;color:var(--muted-2);padding:0 4px 14px;text-wrap:pretty}
+.tr-card{--tr:var(--accent);padding:16px 16px 14px}
+.tr-top{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.tr-dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:var(--tr)}
+.tr-card h3{font-size:15.5px;font-weight:600;line-height:1.3;text-wrap:balance}
+.sendero{display:block;width:100%;height:42px;margin:2px 0 10px}
+.tr-meta{font-size:12.5px;color:var(--muted-2);font-variant-numeric:tabular-nums;margin-bottom:10px}
+.tr-meta b{color:var(--muted);font-weight:600}
+.tr-prox{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text);
+  padding:10px 12px;border-radius:var(--r-sm);background:var(--tile);margin-bottom:12px;text-wrap:pretty}
+.tr-prox-ic{width:17px;height:17px;flex:0 0 17px;display:grid;place-items:center}
+.tr-prox-ic svg{width:17px;height:17px;fill:none;stroke:var(--tr);stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round}
+.tr-pausa{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted-2);margin-bottom:12px;flex-wrap:wrap}
+.tr-pausa svg{width:14px;height:14px;fill:none;stroke:var(--muted-2);stroke-width:1.8;stroke-linecap:round}
+.tr-link{background:none;border:none;color:var(--accent-2);font-size:12.5px;font-family:inherit;
+  cursor:pointer;padding:2px;text-decoration:underline;text-underline-offset:2px}
+.tr-off{opacity:.68}
+.tr-acc{display:flex;gap:8px;flex-wrap:wrap}
+.btn-sm{padding:8px 13px;font-size:12.5px;min-height:38px}
+.tr-fin{opacity:.85}
+.tr-cierre{font-size:13.5px;line-height:1.6;color:var(--muted);font-style:italic;
+  padding-left:12px;border-left:2px solid var(--tr);margin-bottom:12px;text-wrap:pretty}
+
+/* pausar suma: el número va grande, igual que un logro */
+.pausas-card{text-align:center;padding:24px 18px}
+.pausas-n{font-size:44px;font-weight:600;line-height:1;color:var(--sem-verde);
+  font-variant-numeric:tabular-nums;margin-bottom:8px}
+.pausas-t{font-size:14px;line-height:1.5;color:var(--text);max-width:26ch;margin:0 auto 10px;text-wrap:balance}
+.pausas-s{font-size:12.5px;color:var(--muted-2);line-height:1.55;max-width:30ch;margin:0 auto;text-wrap:pretty}
+
+/* ---- modales del Camino ---- */
+.mscroll{max-height:78vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:2px}
+.fhint{font-size:12px;line-height:1.5;color:var(--muted-2);margin:-2px 0 8px;text-wrap:pretty}
+.merr{font-size:13px;color:var(--sem-alto);margin-top:10px;min-height:1em}
+/* elegir líneas rojas con el dato al lado */
+.lc-list{display:flex;flex-direction:column;gap:6px}
+.lc{display:flex;align-items:center;gap:11px;width:100%;min-height:46px;padding:10px 12px;
+  border-radius:var(--r-sm);border:1px solid var(--border);background:var(--tile);
+  color:var(--text);font-family:inherit;font-size:14px;text-align:left;cursor:pointer;
+  transition:.2s var(--ease)}
+.lc:hover{border-color:var(--border-2)}
+.lc.on{border-color:var(--accent);background:rgba(155,143,199,.13)}
+.lc-box{width:19px;height:19px;flex:0 0 19px;border-radius:6px;border:1.7px solid var(--muted-2);
+  position:relative;transition:.2s var(--ease)}
+.lc.on .lc-box{background:var(--accent);border-color:var(--accent)}
+.lc.on .lc-box::after{content:"";position:absolute;left:5.5px;top:2px;width:5px;height:10px;
+  border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.lc-lab{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lc-dato{font-size:11.5px;color:var(--muted-2);flex:0 0 auto;font-variant-numeric:tabular-nums}
+.lc-flojo .lc-dato{color:var(--sem-aviso)}
+/* colores del tramo */
+.col-list{display:flex;gap:10px;flex-wrap:wrap}
+.col-opt{width:44px;height:44px;border-radius:50%;border:2px solid transparent;background:var(--c);
+  cursor:pointer;transition:.2s var(--ease);position:relative}
+.col-opt.on{border-color:var(--text);transform:scale(1.06)}
+.col-opt.on::after{content:"";position:absolute;left:15px;top:12px;width:7px;height:13px;
+  border:solid rgba(255,255,255,.95);border-width:0 2.4px 2.4px 0;transform:rotate(45deg)}
+.paso-in{margin-bottom:7px}
+/* lista de pasos */
+.ps-list{list-style:none;display:flex;flex-direction:column;gap:2px}
+.ps{display:flex;align-items:flex-start;gap:11px;padding:9px 0;min-height:46px;
+  border-bottom:1px solid rgba(199,184,224,.07)}
+.ps:last-child{border-bottom:none}
+.ps-box{width:22px;height:22px;flex:0 0 22px;margin-top:1px;border-radius:7px;
+  border:1.8px solid var(--muted-2);background:none;cursor:pointer;position:relative;transition:.2s var(--ease)}
+.ps.done .ps-box{background:var(--accent);border-color:var(--accent)}
+.ps.done .ps-box::after{content:"";position:absolute;left:6.5px;top:2.5px;width:6px;height:11px;
+  border:solid var(--bg);border-width:0 2.2px 2.2px 0;transform:rotate(45deg)}
+.ps-tx{flex:1;min-width:0;font-size:14.5px;line-height:1.45;display:flex;flex-direction:column;gap:3px;text-wrap:pretty}
+.ps.done .ps-tx{color:var(--muted-2);text-decoration:line-through;text-decoration-color:rgba(236,233,242,.28)}
+.ps-when{font-size:11.5px;color:var(--muted-2);text-decoration:none;display:block}
+.ps.done .ps-when{text-decoration:none}
+.ps-del{background:none;border:none;color:var(--muted-2);font-size:20px;line-height:1;cursor:pointer;
+  padding:0 6px;min-width:32px;min-height:32px}
+.ps-del:hover{color:var(--sem-alto)}
+.ps-vacio{font-size:13.5px;color:var(--muted-2);padding:10px 0}
+.ps-sino{margin-top:14px;padding:12px 14px;border-radius:var(--r-md);background:var(--tile)}
+.ps-sino span{font-size:11px;letter-spacing:.9px;text-transform:uppercase;color:var(--muted-2);display:block;margin-bottom:6px}
+.ps-sino p{font-size:13.5px;line-height:1.55;color:var(--muted);text-wrap:pretty}
+/* pausa */
+.pz-list{display:flex;gap:8px;flex-wrap:wrap}
+.pz{padding:11px 15px;min-height:44px;border-radius:var(--r-sm);border:1px solid var(--border);
+  background:var(--tile);color:var(--text);font-family:inherit;font-size:13.5px;cursor:pointer;transition:.2s var(--ease)}
+.pz.on{border-color:var(--sem-verde);background:rgba(63,163,114,.14);color:var(--sem-verde)}
+/* la carta */
+.carta h3{font-size:20px;line-height:1.3;margin-bottom:12px;text-wrap:balance}
+.carta-v{font-size:14.5px;line-height:1.62;margin-bottom:18px;text-wrap:pretty}
+.carta-bien .carta-v{color:var(--sem-verde)}
+.carta-costo .carta-v{color:var(--sem-aviso)}
+.carta-mixto .carta-v,.carta-sin .carta-v{color:var(--muted)}
+.carta-datos{padding:16px;border-radius:var(--r-md);background:var(--tile);margin-bottom:18px;
+  display:flex;flex-direction:column;gap:10px}
+.carta-datos p{font-size:13.5px;line-height:1.6;color:var(--muted);text-wrap:pretty}
+.carta-preg label{font-size:15px !important;font-weight:600 !important;color:var(--text) !important}
+.carta-vos{padding:14px 16px;border-radius:var(--r-md);background:var(--tile);border-left:2px solid var(--accent)}
+.carta-vos span{font-size:11px;letter-spacing:.9px;text-transform:uppercase;color:var(--muted-2);display:block;margin-bottom:8px}
+.carta-vos blockquote{font-size:14.5px;line-height:1.6;font-style:italic;text-wrap:pretty}
+
+/* ---- el paso de la mañana ---- */
+.pm{background:var(--card-1);border:1px solid var(--border);border-radius:var(--r-lg);
+  padding:16px 16px 14px;margin-bottom:18px;position:relative;overflow:hidden;
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.05)}
+.pm::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--pm-c,var(--accent))}
+.pm-verde{--pm-c:var(--sem-verde)}
+.pm-amarillo{--pm-c:var(--sem-aviso)}
+.pm-rojo{--pm-c:var(--sem-alto)}
+.pm-gris,.pm-sin{--pm-c:var(--sem-gris)}
+.pm-hdr{display:flex;align-items:center;gap:9px;margin-bottom:14px}
+.pm-hdr-ic{width:20px;height:20px;flex:0 0 20px;display:grid;place-items:center}
+.pm-hdr-ic svg{width:19px;height:19px;fill:none;stroke:var(--pm-c);stroke-width:1.6;
+  stroke-linecap:round;stroke-linejoin:round}
+.pm-hdr h2{font-size:12px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
+.pm-t{margin-bottom:16px}
+.pm-t:last-child{margin-bottom:0}
+.pm-top{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.pm-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:var(--tr)}
+.pm-top b{font-size:14px;font-weight:600;line-height:1.3;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pm-preg{font-size:13.5px;color:var(--muted);margin-bottom:10px;text-wrap:pretty}
+/* las opciones tienen todas el mismo peso a propósito: en amarillo y en rojo,
+   descansar no puede parecer la opción secundaria */
+.pm-op{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;
+  padding:11px 13px;margin-bottom:7px;border-radius:var(--r-sm);
+  border:1px solid var(--border);background:var(--tile);color:var(--text);
+  font-family:inherit;font-size:14px;text-align:left;cursor:pointer;transition:.2s var(--ease);
+  line-height:1.4;flex-wrap:wrap}
+.pm-op:hover{border-color:var(--tr);background:var(--surface-2)}
+.pm-op-ic{width:17px;height:17px;flex:0 0 17px;display:grid;place-items:center}
+.pm-op-ic svg{width:17px;height:17px;fill:none;stroke:var(--tr);stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round}
+.pm-op-desc .pm-op-ic svg{stroke:var(--muted)}
+.pm-op-min .pm-op-ic svg{opacity:.7}
+.pm-min{font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted-2);
+  width:100%;padding-left:27px;margin-top:-2px}
+/* el paso ya elegido */
+.pm-paso{display:flex;align-items:flex-start;gap:11px;width:100%;min-height:50px;
+  padding:12px 13px;border-radius:var(--r-sm);border:1px solid var(--tr);
+  background:var(--tile);color:var(--text);font-family:inherit;font-size:15px;
+  text-align:left;cursor:pointer;transition:.2s var(--ease);flex-wrap:wrap}
+.pm-box{width:22px;height:22px;flex:0 0 22px;margin-top:1px;border-radius:7px;
+  border:1.9px solid var(--tr);position:relative;transition:.2s var(--ease)}
+.pm-paso.done .pm-box{background:var(--tr);border-color:var(--tr)}
+.pm-paso.done .pm-box::after{content:"";position:absolute;left:6.5px;top:2.5px;width:6px;height:11px;
+  border:solid var(--bg);border-width:0 2.2px 2.2px 0;transform:rotate(45deg)}
+.pm-tx{flex:1;min-width:0;line-height:1.4;text-wrap:pretty}
+.pm-paso.done .pm-tx{color:var(--muted)}
+.pm-listo{font-size:12.5px;color:var(--sem-verde);margin-top:9px;text-wrap:pretty}
+.pm-descanso{font-size:14px;line-height:1.55;color:var(--muted);padding:11px 13px;
+  border-radius:var(--r-sm);background:var(--tile);text-wrap:pretty}
+.pm-link{background:none;border:none;color:var(--muted-2);font-size:12.5px;font-family:inherit;
+  cursor:pointer;padding:8px 2px;text-decoration:underline;text-underline-offset:3px;min-height:34px}
+.pm-link:hover{color:var(--accent-2)}
+
+/* ---- el cierre del día ---- */
+.cierre-dia{text-align:center;padding:30px 20px 34px;margin:6px 0 10px;
+  border-top:1px solid rgba(143,166,216,.18)}
+.cierre-ic{display:block;margin:0 auto 14px;width:30px;height:30px}
+.cierre-ic svg{width:30px;height:30px;fill:none;stroke:#8FA6D8;stroke-width:1.4;
+  stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.cierre-dia h2{font-size:17px;font-weight:600;letter-spacing:.3px;margin-bottom:10px}
+.cierre-linea{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;margin-bottom:16px}
+.cierre-frase{font-size:14.5px;line-height:1.55;color:var(--accent-2);max-width:30ch;margin:0 auto 18px;text-wrap:balance}
+.cierre-basta{font-size:12px;color:var(--muted-2);letter-spacing:.4px}
+
 /* ============ hero / ring ============ */
 .hero{display:flex;align-items:center;gap:20px;margin:6px 0 22px;flex-wrap:wrap}
 .ring-wrap{position:relative;width:132px;height:132px;flex:0 0 132px}
@@ -258,25 +538,6 @@ select:focus{outline:none;border-color:var(--accent)}
   cursor:pointer;padding:2px 6px;border-radius:6px;transition:.2s}
 .scale-undo:hover{background:rgba(155,143,199,.14)}
 .scale-undo[hidden]{display:none}
-.snd-list{margin-top:4px}
-.snd-opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;font-family:inherit;
-  background:var(--tile);border:1px solid var(--border);border-radius:var(--r-md);
-  padding:12px 14px;margin-bottom:8px;color:var(--text);min-height:44px;transition:.22s var(--ease)}
-.snd-opt:hover{border-color:var(--border-2);background:var(--surface-2)}
-.snd-opt.on{border-color:var(--accent);background:rgba(155,143,199,.13)}
-.snd-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.snd-tx b{font-size:14px;font-weight:600}
-.snd-tx span{font-size:11.5px;color:var(--muted-2)}
-.snd-play{width:26px;height:26px;flex:0 0 26px;border-radius:50%;border:1px solid var(--border-2);
-  position:relative;transition:.22s var(--ease)}
-.snd-play::after{content:"";position:absolute;left:9px;top:7.5px;width:0;height:0;
-  border-left:8px solid var(--muted);border-top:5.5px solid transparent;border-bottom:5.5px solid transparent}
-.snd-opt.on .snd-play{border-color:var(--accent);background:rgba(155,143,199,.2)}
-.snd-opt.on .snd-play::after{border-left-color:var(--accent-2)}
-.vol-row{margin-top:16px;padding-top:16px;border-top:1px solid rgba(199,184,224,.08)}
-.vol-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;font-size:13px;color:var(--muted)}
-.vol-val{color:var(--accent-2);font-weight:600;font-variant-numeric:tabular-nums}
-.vol-range{width:100%;height:6px}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;
   background:linear-gradient(90deg,var(--accent),var(--accent-2)) no-repeat;cursor:pointer}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;
@@ -901,7 +1162,7 @@ input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:tran
   <div id="view-cal" class="tab-view"></div>
   <div id="view-graf" class="tab-view"></div>
   <div id="view-rachas" class="tab-view"></div>
-  <div id="view-descu" class="tab-view"></div>
+  <div id="view-camino" class="tab-view"></div>
   <div id="view-config" class="tab-view"></div>
 </div>
 
@@ -968,7 +1229,22 @@ var ICONS = {
   lupa:    '<circle cx="10.8" cy="10.8" r="6.4"/><path d="M15.6 15.6 21 21"/>',
   recuerdo:'<path d="M20.5 12.4c0 4-3.8 7.2-8.5 7.2a10 10 0 0 1-2.6-.3L4.5 21l1.2-3.6a6.8 6.8 0 0 1-2.2-5c0-4 3.8-7.2 8.5-7.2s8.5 3.2 8.5 7.2z"/>',
   calendario:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.4"/><path d="M3.5 9.6h17M8.4 3v3.6M15.6 3v3.6"/>',
-  brujula: '<circle cx="12" cy="12" r="8.6"/><path d="M15.2 8.8 13.6 13.6 8.8 15.2l1.6-4.8z"/>'
+  brujula: '<circle cx="12" cy="12" r="8.6"/><path d="M15.2 8.8 13.6 13.6 8.8 15.2l1.6-4.8z"/>',
+  /* los tres momentos del día son el MISMO horizonte con el astro en otra posición:
+     se leen como una secuencia antes que como tres dibujos distintos */
+  f_despertar:'<path d="M3.6 19.2h16.8"/><path d="M8 19.2a4 4 0 0 1 8 0"/><path d="M12 7.4v2.2M6.9 9.7 8.4 11.2M17.1 9.7 15.6 11.2"/>',
+  f_dia:      '<path d="M3.6 19.2h16.8"/><circle cx="12" cy="11.4" r="3.1"/><path d="M12 4.6v1.7M17.9 11.4h1.7M4.4 11.4h1.7M16.2 7.2l1.2-1.2M6.6 6l1.2 1.2"/>',
+  f_cierre:   '<path d="M19.6 14.1A7.4 7.4 0 0 1 9.9 4.4 7.6 7.6 0 1 0 19.6 14.1z"/><path d="M17.4 3.4v2.4M16.2 4.6h2.4"/>',
+  paso:    '<path d="M4 12h5.5M13 12h7M14.6 8.4 18.2 12l-3.6 3.6"/>',
+  pausa:   '<path d="M9.4 6.4v11.2M14.6 6.4v11.2"/>',
+  sendero: '<path d="M4 20c3.2 0 3.2-4.5 6-4.5s2.8 4.5 6 4.5M6.5 12.5c2.4 0 2.4-3.6 4.8-3.6s2.4 3.6 4.8 3.6M9 5.4c1.6 0 1.6-2.2 3.2-2.2"/>',
+  /* los cuatro estados del semáforo. Cada uno tiene forma propia: el color es el
+     tercer refuerzo, después del icono y de la palabra. Un punto de color no se
+     lee con daltonismo ni de reojo. */
+  sem_ok:    '<path d="M20.4 6.5 9.7 17.2 3.9 11.4"/>',
+  sem_aviso: '<path d="M12 3.6 21.4 20H2.6L12 3.6z"/><path d="M12 10v4.4M12 17.2v.1"/>',
+  sem_alto:  '<circle cx="12" cy="12" r="8.8"/><path d="M12 7.4v5.2M12 15.8v.1"/>',
+  sem_espera:'<circle cx="12" cy="12" r="8.8"/><path d="M7.6 12h.1M12 12h.1M16.4 12h.1"/>'
 };
 function iconSVG(k){
   var p=ICONS[k];
@@ -994,6 +1270,10 @@ var DEFAULT_SCHEMA = [
     { id:"estire",   type:"check", label:"Estiré", score:"pos" },
     { id:"comi_sano",type:"check", label:"Comí relativamente sano", score:"pos" },
     { id:"siesta",   type:"check", label:"Dormí una siesta menor a 30 minutos", opt:true },
+    /* línea roja de Axel: "tener momentos de descanso sin sentir culpa".
+       Puntúa como cualquier otro hábito de bienestar: si descansar no sumara,
+       la app estaría diciendo en silencio que descansar no cuenta. */
+    { id:"descanse", type:"check", label:"Descansé sin culpa", score:"pos" },
   ]},
   { id:"mente", title:"Mente", icon:"mente", domain:"calm", items:[
     { id:"lei",     type:"check_num", label:"Leí", score:"pos", unit:"páginas", target:"paginasObjetivo" },
@@ -1147,7 +1427,7 @@ var LEMA_SUGGESTIONS = [
   "Volvé a lo simple.",
   "Estás acá. Con eso empieza.",
 ];
-var APP_VERSION = "4.3";
+var APP_VERSION = "5.0";
 
 /* ======================================================================
    STORE — LocalStorage
@@ -1155,7 +1435,7 @@ var APP_VERSION = "4.3";
 var KEY = "estabilidad_v1";
 var DEFAULT_CONFIG = { nombre:"", horaDormir:"23:30", horaDespertar:"07:00",
   paginasObjetivo:15, minMeditacion:10, minTrabajo:90,
-  focusPin:"", focusDefaultMin:25, soundFocus:true, soundAmbient:false, lema:"", volumen:70, soundKind:"lluvia" };
+  focusPin:"", focusDefaultMin:25, lema:"" };
 
 var state = load();
 rebuildItemMap();
@@ -1168,6 +1448,10 @@ function load(){
   if(!st || typeof st!=="object") st = {};
   st.config = Object.assign({}, DEFAULT_CONFIG, st.config||{});
   st.dias = st.dias || {};
+  /* el Camino es uno solo y es de vida: no tiene pasos ni fecha de fin.
+     Los Tramos son las cosas concretas que sí avanzan con pasos. */
+  if(!st.camino || typeof st.camino!=="object") st.camino = null;
+  if(!Array.isArray(st.tramos)) st.tramos = [];
   if(!st.schema || !Array.isArray(st.schema) || !st.schema.length) st.schema = cloneDefaultSchema();
   else normalizeSchema(st.schema);
   migrateSchema(st, isExisting);
@@ -1208,10 +1492,35 @@ function migrateSchema(st, isExisting){
     });
     st.flags.v4Clima=true;
   }
+  /* v5: se saca de la vista lo que no se usa y entra el hábito que faltaba.
+     Marketing y Espera NO se borran: quedan ocultas, los días viejos conservan
+     lo registrado y se pueden reactivar desde el editor. Borrar datos es una
+     decisión que se toma con los datos a la vista, no de costado. */
+  if(!st.flags.v5Limpieza){
+    st.schema.forEach(function(s){
+      if(s.id==="marketing" || s.id==="espera") s.hidden=true;
+    });
+    insertItemAfter(st.schema, "cuerpo", "siesta",
+      { id:"descanse", type:"check", label:"Descansé sin culpa", score:"pos" });
+    st.flags.v5Limpieza=true;
+  }
   st.schema.forEach(function(s){
     if(typeof s.hidden!=="boolean") s.hidden=false;
     if(!s.domain) s.domain="calm";
   });
+}
+/* mete un ítem nuevo en una sección que el usuario ya tiene guardada.
+   Si ya lo tiene (o borró la sección), no hace nada. */
+function insertItemAfter(schema, secId, afterId, item){
+  var sec=schema.filter(function(s){ return s.id===secId; })[0];
+  if(!sec) return;
+  if((sec.items||[]).some(function(it){ return it.id===item.id; })) return;
+  var copia=Object.assign({}, item);
+  copia.hidden=false;
+  copia.counts=(item.score==="pos");
+  var at=-1;
+  sec.items.forEach(function(it,i){ if(it.id===afterId) at=i; });
+  if(at<0) sec.items.push(copia); else sec.items.splice(at+1, 0, copia);
 }
 /* copia una sección de los defaults al schema del usuario, justo después de otra.
    Si la sección de referencia no está (la borró), va al final. */
@@ -1596,9 +1905,54 @@ function sectionSummary(s, d){
    toque, que además queda recordado. La app tiene 12 secciones y ~60 campos: el
    problema nunca fue cuánta información hay, sino cuánta se muestra sin pedirla. */
 var CORE_SECS=["fundamentos","cuerpo","mente","estado"];
+
+/* ---- los tres momentos del día ----
+   Hoy dejó de ser una lista de doce categorías del mismo peso. Ahora son tres
+   bloques con su propia luz, y la app abre en el que corresponde a la hora:
+   a las 8 de la mañana no tenés nada que reflexionar todavía, y a las 23 no
+   vas a tomar agua al despertar. Los otros dos siguen ahí, plegados. */
+var FASES=[
+  { id:"despertar", titulo:"Al despertar",    hasta:12 },
+  { id:"dia",       titulo:"Durante el día",  hasta:19 },
+  { id:"cierre",    titulo:"Al cerrar",       hasta:24 }
+];
+var FASE_DE_SEC={
+  fundamentos:"despertar",
+  cuerpo:"dia", mente:"dia", flujo:"dia", trabajo:"dia", marketing:"dia", ruido:"dia",
+  estado:"cierre", momentos:"cierre", espera:"cierre", reflexion:"cierre", victoria:"cierre"
+};
+/* una sección propia de Axel cae en "durante el día" salvo que él diga otra cosa */
+function faseDeSeccion(s){ return s.phase || FASE_DE_SEC[s.id] || "dia"; }
+function faseAhora(){
+  if(activeDate!==TODAY) return "dia";            // un día pasado no tiene "ahora"
+  var h=new Date().getHours();
+  for(var i=0;i<FASES.length;i++) if(h<FASES[i].hasta) return FASES[i].id;
+  return "cierre";
+}
+function seccionesDeFase(fid){
+  return state.schema.filter(function(s){ return !s.hidden && faseDeSeccion(s)===fid; });
+}
+/* Resumen de la cabecera del bloque.
+   Los bloques no son todos de la misma naturaleza: "Al despertar" son hábitos
+   que se tildan y tiene sentido decir 3/5. "Al cerrar" son cosas que se
+   escriben o se registran, y ahí lo que cuenta es cuántas de esas cosas tocaste.
+   Decir "anotado" cuando la sección de abajo dice 5/5 es la app hablando en dos
+   idiomas sobre lo mismo. */
+function faseSummary(fid, d){
+  var hechos=0, tot=0, secs=seccionesDeFase(fid), tocadas=0;
+  secs.forEach(function(s){
+    var p=sectionProgress(s,d);
+    hechos+=p.hechos||0; tot+=p.tot||0;
+    if(sectionSummary(s,d)) tocadas++;
+  });
+  if(tot) return hechos+"/"+tot;
+  return tocadas ? (tocadas+"/"+secs.length) : "";
+}
 function isCollapsed(s, d){
   var st=state.config.collapsed||{};
   if(st[s.id]!=null) return !!st[s.id];
+  // fuera del momento del día que estás viviendo, todo arranca plegado
+  if(faseDeSeccion(s)!==faseAhora()) return true;
   if(CORE_SECS.indexOf(s.id)>=0){
     var p=sectionProgress(s,d);
     return !!(p.tot && p.hechos===p.tot);          // terminada: se pliega sola con su 5/5
@@ -1666,6 +2020,7 @@ function renderHoy(){
       '<h1 class="greet" id="greet"></h1>'+
       '<p class="phrase" id="phrase"></p>'+
     '</div></div>';
+  html+=pasoDeLaManana(d);
   if(activeDate===TODAY){
     var hechos=d.focusMin||0;
     var sub = hechos
@@ -1676,11 +2031,138 @@ function renderHoy(){
       '<span class="tx"><b>Entrar en modo focus</b><span>'+esc(sub)+'</span></span>'+
       '<span class="arr">›</span></button>';
   }
-  state.schema.forEach(function(s){ html+=renderSection(s,d); });
+  var ahora=faseAhora();
+  FASES.forEach(function(f){
+    var secs=seccionesDeFase(f.id);
+    if(!secs.length) return;
+    var cuerpo="";
+    secs.forEach(function(s){ cuerpo+=renderSection(s,d); });
+    if(!cuerpo) return;
+    var sum=faseSummary(f.id,d);
+    html+='<div class="fase'+(f.id===ahora?" now":"")+'" data-fase="'+f.id+'">'+
+      '<div class="fase-hdr">'+
+        '<span class="fase-ic">'+iconSVG("f_"+f.id)+'</span>'+
+        '<h2>'+f.titulo+'</h2>'+
+        (f.id===ahora?'<span class="fase-now">ahora</span>':"")+
+        '<span class="fase-sum">'+esc(sum)+'</span>'+
+      '</div>'+cuerpo+'</div>';
+  });
+  html+=cierreDelDia(d);
   var v=document.getElementById("view-hoy");
   v.innerHTML=html;
   updateHeader();
   animateRing();
+}
+/* ======================================================================
+   EL PASO DE LA MAÑANA
+
+   Lo elegís vos, nunca lo impone la app. Y lo que te ofrece cambia según cómo
+   venís: en verde te pregunta cuál paso vas a dar; en amarillo pone "dar un
+   paso" y "recuperar" al mismo tamaño; en rojo descansar aparece primero.
+   Nunca bloquea: si querés dar el paso en rojo, lo das. La app opina, no manda.
+   ====================================================================== */
+function pasoDeLaManana(d){
+  if(activeDate!==TODAY) return "";          // un día pasado no se elige, ya pasó
+  var abiertos=tramosActivos().filter(function(t){ return pasosPendientes(t).length; });
+  if(!abiertos.length) return "";
+  var est=semaforo().estado;
+  var apretado=(est==="amarillo"||est==="rojo");
+
+  var bloques=abiertos.map(function(t){
+    var col=colorTramo(t), sel=eleccionDelDia(TODAY, t.id), pend=pasosPendientes(t);
+
+    if(sel && sel.descanso){
+      return '<div class="pm-t" style="--tr:'+col+'"><div class="pm-top"><span class="pm-dot"></span>'+
+        '<b>'+esc(t.nombre)+'</b></div>'+
+        '<p class="pm-descanso">Hoy elegiste recuperar. Está bien: el tramo te espera.</p>'+
+        '<button class="pm-link" data-act="deselegir" data-t="'+t.id+'">cambiar de idea</button></div>';
+    }
+    if(sel && sel.pasoId){
+      var p=(t.pasos||[]).filter(function(x){ return x.id===sel.pasoId; })[0];
+      if(p) return '<div class="pm-t" style="--tr:'+col+'"><div class="pm-top"><span class="pm-dot"></span>'+
+        '<b>'+esc(t.nombre)+'</b></div>'+
+        '<button class="pm-paso'+(p.hecho?" done":"")+'" data-act="togglepaso" data-t="'+t.id+'" data-p="'+p.id+'">'+
+          '<span class="pm-box"></span><span class="pm-tx">'+esc(p.txt)+
+          (sel.minimo?'<span class="pm-min">tu paso más chico</span>':'')+'</span></button>'+
+        (p.hecho?'<p class="pm-listo">Dado. Nada más que pedirte por este tramo hoy.</p>'
+                :'<button class="pm-link" data-act="deselegir" data-t="'+t.id+'">elegir otro</button>')+
+        '</div>';
+    }
+    /* todavía no eligió: acá es donde el semáforo cambia lo que se ofrece.
+       Cuanto peor venís, menos opciones: en rojo, elegir entre cinco cosas es
+       parte del problema. Y con varios tramos abiertos se recorta más todavía,
+       porque si no el día empieza con una pantalla entera de decisiones. */
+    var cuantos = est==="rojo" ? 1 : (abiertos.length>1 ? 2 : 3);
+    var opciones=pend.slice(0,cuantos).map(function(p){
+      return '<button class="pm-op" data-act="elegir" data-t="'+t.id+'" data-p="'+p.id+'">'+
+        '<span class="pm-op-ic">'+iconSVG("paso")+'</span>'+esc(p.txt)+'</button>';
+    }).join("");
+    var minimo = (apretado && t.pasoMinimo)
+      ? '<button class="pm-op pm-op-min" data-act="elegirmin" data-t="'+t.id+'" data-p="'+pend[0].id+'">'+
+        '<span class="pm-op-ic">'+iconSVG("paso")+'</span>'+esc(t.pasoMinimo)+
+        '<span class="pm-min">tu paso más chico</span></button>' : "";
+    var descansar='<button class="pm-op pm-op-desc" data-act="descansar" data-t="'+t.id+'">'+
+      '<span class="pm-op-ic">'+iconSVG("pausa")+'</span>Hoy recupero</button>';
+
+    var pregunta = est==="rojo"    ? "¿Preferís recuperar, o igual querés dar un paso?"
+                 : est==="amarillo"? "¿Querés dar un paso, o preferís recuperar?"
+                 : "¿Cuál vas a dar hoy?";
+    var mas = pend.length>cuantos
+      ? '<button class="pm-link" data-act="vertodos" data-t="'+t.id+'">ver los '+pend.length+' pasos</button>' : "";
+    return '<div class="pm-t" style="--tr:'+col+'"><div class="pm-top"><span class="pm-dot"></span>'+
+      '<b>'+esc(t.nombre)+'</b></div>'+
+      '<p class="pm-preg">'+pregunta+'</p>'+
+      (est==="rojo" ? descansar+minimo+opciones : opciones+minimo+(apretado?descansar:""))+
+      mas+'</div>';
+  }).join("");
+
+  return '<section class="pm pm-'+est+'"><div class="pm-hdr">'+
+    '<span class="pm-hdr-ic">'+iconSVG("brujula")+'</span><h2>Tu camino hoy</h2></div>'+
+    bloques+'</section>';
+}
+
+function onPasoManana(e){
+  var b=e.target.closest(".pm [data-act]"); if(!b) return false;
+  var act=b.getAttribute("data-act"),
+      t=tramoPorId(b.getAttribute("data-t")),
+      pid=b.getAttribute("data-p");
+  if(!t) return false;
+  if(act==="elegir")         elegirPaso(TODAY, t.id, pid, false);
+  else if(act==="elegirmin") elegirPaso(TODAY, t.id, pid, true);
+  else if(act==="descansar") elegirDescanso(TODAY, t.id);
+  else if(act==="deselegir") borrarEleccion(TODAY, t.id);
+  else if(act==="vertodos"){ modalPasos(t); return true; }
+  else if(act==="togglepaso"){
+    var p=(t.pasos||[]).filter(function(x){ return x.id===pid; })[0];
+    if(p && p.hecho) desmarcarPaso(t, pid);
+    else { marcarPaso(t, pid, TODAY); if(navigator.vibrate) navigator.vibrate(12); }
+  }
+  renderHoy();
+  return true;
+}
+
+/* ---- el día cierra de verdad ----
+   Ninguna app dice basta. Esta lo dice: de noche, con el día ya registrado,
+   aparece el cierre y no pide nada más. No hay tarea pendiente, no hay barra
+   sin llenar, no hay "te falta". Solo lo que hubo, y que alcanza. */
+function cierreDelDia(d){
+  if(activeDate!==TODAY) return "";
+  if(faseAhora()!=="cierre") return "";
+  if(!scoreable(d)) return "";
+  var s=score(d);
+  var frase=SCORE_PHRASES[scoreBand(s)][seedIndex(activeDate, SCORE_PHRASES[scoreBand(s)].length)];
+  var linea="Estabilidad "+s+"%";
+  var mm=momentsOf(d).filter(momentHasData).length;
+  if(mm) linea+=" · "+(mm===1?"un momento lindo":mm+" momentos lindos");
+  var fm=d.focusMin||0;
+  if(fm) linea+=" · "+(fm>=60?(Math.floor(fm/60)+" h"):fm+" min")+" de foco";
+  return '<section class="cierre-dia">'+
+    '<span class="cierre-ic">'+iconSVG("f_cierre")+'</span>'+
+    '<h2>El día está cerrado</h2>'+
+    '<p class="cierre-linea">'+esc(linea)+'</p>'+
+    '<p class="cierre-frase">'+esc(frase)+'</p>'+
+    '<p class="cierre-basta">No queda nada más para hacer hoy.</p>'+
+    '</section>';
 }
 function updateHeader(){
   var d=day(activeDate), s=score(d);
@@ -1742,6 +2224,7 @@ function bindHoy(){
   v.addEventListener("click", function(e){
     if(e.target.closest(".js-scale,.js-scale-undo")) return;   // ya lo resolvió el pointerdown
     if(e.target.closest("#focusLaunch")){ openFocusSetup(); return; }
+    if(onPasoManana(e)) return;
     if(onSectionToggle(e)) return;
     if(onRichClick(e)) return;
     var b=e.target.closest("#prevDay,#nextDay"); if(!b) return;
@@ -2122,7 +2605,6 @@ function celebrateCheck(wrap){
   var r=document.createElement("span"); r.className="check-ripple"; box.appendChild(r);
   setTimeout(function(){ if(r.parentNode) r.parentNode.removeChild(r); }, 650);
   if(navigator.vibrate){ try{ navigator.vibrate(12); }catch(e){} }
-  if(state.config.soundFocus) tick();
 }
 
 /* ======================================================================
@@ -2444,6 +2926,9 @@ function renderGraf(){
     c.prev=seriesRange(n,n,c.fn);
     html+=chartCard(c);
   });
+  /* las correlaciones vivían en su propia pestaña; conceptualmente son lectura de
+     datos, igual que los gráficos, y así el 5º lugar de la barra queda para Camino */
+  html+=renderDescu();
   var v=document.getElementById("view-graf");
   v.innerHTML=html;
   v.querySelector("#grafRange").onclick=function(e){
@@ -3038,6 +3523,422 @@ function renderRachas(){
 }
 
 /* ======================================================================
+   CAMINO — motor del semáforo
+
+   Un camino es algo que querés lograr, con sus líneas rojas: los hábitos
+   que NO vas a sacrificar para lograrlo. El semáforo mira solo esas líneas
+   y compara cómo venís ahora contra cómo venías ANTES de arrancar.
+
+   Nada de esto se guarda. Se recalcula cada vez que se mira: un estado
+   persistido miente en cuanto cambian los datos de abajo.
+   ====================================================================== */
+var SEM_BASE_DIAS    = 30;  // ventana de referencia, previa al arranque del camino
+var SEM_BASE_MIN     = 10;  // días CON REGISTRO que hacen falta ahí para poder comparar
+var SEM_RECIENTE     = 7;   // ventana reciente
+var SEM_RECIENTE_MIN = 3;   // días con registro que hacen falta en la ventana reciente
+var SEM_CAIDA_AVISO  = 20;  // puntos porcentuales de caída que encienden el amarillo
+var SEM_CAIDA_GRAVE  = 40;  // ídem para el rojo, con una sola línea alcanza
+
+function elCamino(){ return state.camino; }
+function hayCamino(){ return !!(state.camino && state.camino.creado); }
+
+/* ---- la condición de cumplimiento de una línea roja ----
+   Las líneas rojas de Axel no son todas hábitos de tildar. "No abandonar mi
+   tranquilidad por la ansiedad" es una escala; "ningún proyecto vale más que
+   mi salud mental" es el nivel de sobrepensamiento; "momentos donde disfrute"
+   es una racha virtual. Cada tipo necesita su propia idea de "hoy la sostuve". */
+var ESCALA_INVERSA = { ansiedad:true };   // en ansiedad, menos es mejor
+var ESCALA_CORTE   = 5;                   // la escala va de 1 a 10
+var MENTAL_OK      = ["Excelente","Bien"];
+
+/* Una línea roja se lee distinto que un hábito. En Hoy tildás "Dormí antes de
+   mi hora objetivo"; en el Camino te comprometiste a "dormir a horario". Y en
+   las escalas el label del hábito directamente miente: decir "Ansiedad: 0 de 7"
+   suena a que la ansiedad estuvo ausente, cuando significa lo contrario. */
+var LR_LABEL = {
+  dormir:"Dormir a horario", levantar:"Levantarme a horario",
+  corri:"Correr", camine:"Caminar", estire:"Estirar",
+  comi_sano:"Comer sano", descanse:"Descansar sin culpa", siesta:"Descansar de día",
+  lei:"Leer", medite:"Meditar", diario:"Escribir", respire:"Respirar",
+  ansiedad:"Ansiedad bajo control", sueno:"Dormir bien",
+  energia:"Tener energía", animo:"Estar de ánimo", concentracion:"Concentrarme",
+  sobrepensamiento:"Cabeza tranquila",
+  _lownoise:"No caer en las redes", _momentos:"Disfrutar algo del día",
+  _flow:"Entrar en flow", _espera:"Sostener la espera",
+  instagram:"No caer en Instagram", youtube:"No caer en YouTube", kick:"No caer en Kick"
+};
+function labelLinea(id){ return LR_LABEL[id] || streakLabel(id); }
+
+function condPara(id){
+  var v=virtualStreak(id);
+  if(v) return v.cond;
+  var it=ITEM[id];
+  if(it && it.type==="slider"){
+    var inversa = !!ESCALA_INVERSA[id];
+    return function(d){
+      var x=d[id];
+      if(x==null || x==="") return false;      // sin registrar no es sostener
+      return inversa ? (Number(x)<=ESCALA_CORTE) : (Number(x)>ESCALA_CORTE);
+    };
+  }
+  if(it && it.type==="select" && it.score==="mental"){
+    return function(d){ return MENTAL_OK.indexOf(d[id])>=0; };
+  }
+  if(it && it.type==="select" && it.score==="noise"){
+    return function(d){ var i=d[id]; return i==null || i<=1; };
+  }
+  return function(d){ return isDone(d,id); };
+}
+/* % de días CON REGISTRO en que se cumplió, dentro de un rango inclusivo.
+   Los días sin registro no cuentan ni a favor ni en contra: no sabemos qué pasó. */
+function cumplimiento(id, desde, hasta){
+  var cond=condPara(id), dias=0, hechos=0, ds=desde;
+  while(ds<=hasta){
+    var d=state.dias[ds];
+    if(d && hasData(d)){ dias++; if(cond(d)) hechos++; }
+    ds=addDays(ds,1);
+  }
+  return { dias:dias, hechos:hechos, pct: dias ? Math.round(hechos/dias*100) : null };
+}
+
+/* estados: "sin"  = el camino no tiene líneas rojas, no hay nada que mirar
+            "gris" = todavía no hay contra qué comparar (app nueva o poco uso)
+            "verde" / "amarillo" / "rojo" */
+/* El semáforo es UNO y es del Camino, no de cada tramo: las líneas rojas son
+   de tu vida, no de un proyecto. `hasta` permite preguntarle por un día pasado,
+   que es como la carta de cierre sabe cómo llegaste. */
+function semaforo(hasta){
+  var c = elCamino();
+  var rojas = (c && Array.isArray(c.lineasRojas)) ? c.lineasRojas : [];
+  if(!c || !rojas.length) return { estado:"sin", lineas:[], caidas:[] };
+
+  var recHasta  = hasta || TODAY,
+      recDesde  = addDays(recHasta, -(SEM_RECIENTE-1)),
+      baseHasta = addDays(c.creado, -1),
+      baseDesde = addDays(c.creado, -SEM_BASE_DIAS);
+  if(recDesde < c.creado) recDesde = c.creado;   // no mirar antes de que existiera
+
+  /* poder comparar es propiedad de las VENTANAS, no de cada línea: depende de
+     cuántos días tienen registro, y eso es igual para todos los hábitos. */
+  var diasBase = diasConRegistro(baseDesde, baseHasta),
+      diasRec  = diasConRegistro(recDesde, recHasta);
+
+  var lineas = rojas.map(function(id){
+    var base = cumplimiento(id, baseDesde, baseHasta),
+        rec  = cumplimiento(id, recDesde, recHasta);
+    return {
+      id:id, label:labelLinea(id), base:base, rec:rec,
+      /* si antes NO lo hacías, no lo podés estar sacrificando: la caída da
+         negativa o cero y nunca enciende el semáforo. Es a propósito —
+         esto mide sacrificio, no hábitos nuevos que estés intentando armar. */
+      caida: (base.pct!=null && rec.pct!=null) ? (base.pct - rec.pct) : null
+    };
+  });
+
+  if(diasBase<SEM_BASE_MIN || diasRec<SEM_RECIENTE_MIN){
+    return { estado:"gris", lineas:lineas, caidas:[],
+             diasBase:diasBase, diasRec:diasRec,
+             faltan: Math.max(0, SEM_BASE_MIN-diasBase) };
+  }
+
+  var caidas = lineas.filter(function(l){ return l.caida!=null && l.caida>=SEM_CAIDA_AVISO; })
+                     .sort(function(a,b){ return b.caida-a.caida; });
+  var graves = caidas.filter(function(l){ return l.caida>=SEM_CAIDA_GRAVE; });
+
+  var estado = "verde";
+  if(graves.length>=1 || caidas.length>=2) estado="rojo";
+  else if(caidas.length===1) estado="amarillo";
+
+  return { estado:estado, lineas:lineas, caidas:caidas,
+           diasBase:diasBase, diasRec:diasRec };
+}
+function diasConRegistro(desde, hasta){
+  var n=0, ds=desde;
+  while(ds<=hasta){ var d=state.dias[ds]; if(d && hasData(d)) n++; ds=addDays(ds,1); }
+  return n;
+}
+
+/* Cuánto venís cumpliendo un hábito en los últimos 30 días.
+   Se muestra al lado de cada línea roja mientras las elegís: una línea que no
+   venís cumpliendo no puede caer, así que el semáforo nunca la va a proteger.
+   Mejor enterarse antes de marcarla que confiar en un verde vacío. */
+function cumplimientoUltimos30(id){
+  return cumplimiento(id, addDays(TODAY,-30), addDays(TODAY,-1));
+}
+
+/* ======================================================================
+   CAMINO — modelo
+
+   Dos niveles, y la diferencia importa:
+
+   El CAMINO es uno solo y es de vida. No tiene pasos ni fecha de fin.
+   Tiene un propósito, un porqué y las líneas rojas. Es el marco.
+
+   Los TRAMOS son las cosas concretas que sí avanzan: terminar la carrera,
+   conseguir clientes, lanzar una app. Tienen pasos y se cierran.
+
+   Los pasos no tienen racha, a propósito: una racha de pasos convierte esto
+   en el motor de culpa que la app existe para evitar. Avanzás cuando podés.
+   ====================================================================== */
+var MAX_TRAMOS = 3;
+/* los 5 colores salen de las series de datos ya validadas contra la superficie
+   oscura (banda de luminosidad, piso de croma, separación para daltonismo y
+   contraste). No se inventan colores nuevos para esto. */
+var CAMINO_COLORES = [
+  { id:"lila",  hex:"#8F6EDB", nombre:"Lila"  },
+  { id:"ambar", hex:"#C97409", nombre:"Ámbar" },
+  { id:"jade",  hex:"#12A195", nombre:"Jade"  },
+  { id:"coral", hex:"#DD435D", nombre:"Coral" },
+  { id:"cielo", hex:"#3778D7", nombre:"Cielo" }
+];
+function colorTramo(t){
+  var m=CAMINO_COLORES.filter(function(x){ return x.id===(t&&t.color); })[0];
+  return m ? m.hex : CAMINO_COLORES[0].hex;
+}
+/* el primer color que no esté usado por otro tramo abierto */
+function colorLibre(){
+  var usados=tramos().filter(function(t){ return !t.cerrado; }).map(function(t){ return t.color; });
+  var libre=CAMINO_COLORES.filter(function(x){ return usados.indexOf(x.id)<0; })[0];
+  return (libre||CAMINO_COLORES[0]).id;
+}
+
+function nuevoId(p){ return (p||"t_")+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+
+/* ---- el Camino (uno, de vida) ----
+   datos = { proposito, porque, frase, lineasRojas[] } */
+function crearCamino(datos){
+  var prop=(datos.proposito||"").trim();
+  if(!prop) return { ok:false, error:"Tu camino necesita una frase que lo nombre." };
+  state.camino = {
+    proposito: prop,
+    porque: (datos.porque||"").trim(),
+    frase: (datos.frase||"").trim(),
+    lineasRojas: (datos.lineasRojas||[]).slice(),
+    creado: TODAY
+  };
+  save();
+  return { ok:true, camino:state.camino };
+}
+function editarCamino(datos){
+  if(!hayCamino()) return crearCamino(datos);
+  var c=state.camino;
+  if("proposito" in datos) c.proposito=(datos.proposito||"").trim();
+  if("porque" in datos)    c.porque=(datos.porque||"").trim();
+  if("frase" in datos)     c.frase=(datos.frase||"").trim();
+  if("lineasRojas" in datos) c.lineasRojas=(datos.lineasRojas||[]).slice();
+  save();
+  return { ok:true, camino:c };
+}
+
+/* ---- los Tramos (varios, con pasos) ---- */
+function tramos(){ if(!Array.isArray(state.tramos)) state.tramos=[]; return state.tramos; }
+function tramoPorId(id){ return tramos().filter(function(t){ return t.id===id; })[0]; }
+function enPausa(t){
+  if(!t || !Array.isArray(t.pausas)) return false;
+  return t.pausas.some(function(p){ return p.desde<=TODAY && (!p.hasta || p.hasta>=TODAY); });
+}
+function tramosActivos(){
+  return tramos().filter(function(t){ return !t.cerrado && !enPausa(t); });
+}
+
+/* datos = { nombre, porque, fechaEst, siNoLogro, pasoMinimo, color, pasos[] } */
+function crearTramo(datos){
+  var nombre=(datos.nombre||"").trim();
+  if(!nombre) return { ok:false, error:"Un tramo necesita un nombre." };
+  if(tramosActivos().length>=MAX_TRAMOS)
+    return { ok:false, error:"Ya tenés "+MAX_TRAMOS+" tramos abiertos. Cerrá o pausá uno antes de empezar otro." };
+  var t = {
+    id: nuevoId(),
+    nombre: nombre,
+    porque: (datos.porque||"").trim(),
+    fechaEst: datos.fechaEst||"",
+    siNoLogro: (datos.siNoLogro||"").trim(),
+    pasoMinimo: (datos.pasoMinimo||"").trim(),
+    color: datos.color||colorLibre(),
+    pasos: (datos.pasos||[]).map(function(x){ return textoAPaso(x); }),
+    pausas: [],
+    creado: TODAY,
+    cerrado: null,
+    cierre: null
+  };
+  tramos().push(t); save();
+  return { ok:true, tramo:t };
+}
+function textoAPaso(t){
+  if(t && typeof t==="object") return t;
+  return { id:"p_"+Math.random().toString(36).slice(2,8), txt:String(t||"").trim(), hecho:false, fecha:null };
+}
+function pasosPendientes(t){ return (t.pasos||[]).filter(function(p){ return !p.hecho; }); }
+function pasosDados(t){ return (t.pasos||[]).filter(function(p){ return p.hecho; }); }
+function agregarPaso(t, txt){
+  txt=String(txt||"").trim(); if(!txt) return null;
+  var p=textoAPaso(txt); (t.pasos=t.pasos||[]).push(p); save(); return p;
+}
+function borrarPaso(t, pasoId){
+  t.pasos=(t.pasos||[]).filter(function(p){ return p.id!==pasoId; }); save();
+}
+
+/* ---- el paso del día ----
+   El día guarda QUÉ elegiste, aunque después no lo hagas. Un día en que
+   elegiste y no pudiste es un dato honesto, no un hueco. */
+function pasosDelDia(dateISO){ var d=day(dateISO); if(!d.pasos) d.pasos={}; return d.pasos; }
+function eleccionDelDia(dateISO, tramoId){ return pasosDelDia(dateISO)[tramoId]||null; }
+function elegirPaso(dateISO, tramoId, pasoId, minimo){
+  pasosDelDia(dateISO)[tramoId] = { pasoId:pasoId, minimo:!!minimo };
+  save();
+}
+function elegirDescanso(dateISO, tramoId){
+  pasosDelDia(dateISO)[tramoId] = { descanso:true };
+  save();
+}
+function borrarEleccion(dateISO, tramoId){
+  var m=pasosDelDia(dateISO); delete m[tramoId]; save();
+}
+function marcarPaso(t, pasoId, dateISO){
+  var p=(t.pasos||[]).filter(function(x){ return x.id===pasoId; })[0];
+  if(!p) return;
+  p.hecho=true; p.fecha=dateISO||TODAY;
+  save();
+}
+function desmarcarPaso(t, pasoId){
+  var p=(t.pasos||[]).filter(function(x){ return x.id===pasoId; })[0];
+  if(!p) return;
+  p.hecho=false; p.fecha=null; save();
+}
+
+/* un día difícil es uno registrado con la estabilidad abajo.
+   Dar un paso un día bueno es rutina; darlo un día malo es identidad. */
+function diaDificil(dateISO){
+  var d=state.dias[dateISO];
+  return !!(d && scoreable(d) && score(d)<40);
+}
+
+/* ---- pausas: pausar SUMA ----
+   Toda app de productividad castiga la pausa. Si esta sostiene que no castiga
+   el fallo, tiene que premiar el freno explícitamente. */
+function pausarTramo(t, dias, motivo){
+  t.pausas = t.pausas||[];
+  t.pausas.push({ desde:TODAY, hasta:addDays(TODAY, Math.max(1,dias||3)-1), motivo:(motivo||"").trim() });
+  save();
+}
+function reanudarTramo(t){
+  (t.pausas||[]).forEach(function(p){ if(!p.hasta || p.hasta>=TODAY) p.hasta=addDays(TODAY,-1); });
+  save();
+}
+/* contador que solo sube, en toda la historia de la app */
+function vecesQueElegisteEstabilidad(){
+  var n=0; tramos().forEach(function(t){ n += (t.pausas||[]).length; }); return n;
+}
+
+function cerrarTramo(t, texto){
+  t.cerrado = TODAY;
+  t.cierre = { texto:(texto||"").trim(), fecha:TODAY };
+  save();
+}
+
+/* ---- lo que dice la carta de cierre ----
+   Todo sale de datos reales del período del camino. Si un dato no está, no se
+   inventa: la línea simplemente no aparece. */
+function tramoStats(t){
+  var desde=t.creado, hasta=t.cerrado||TODAY;
+  var dados=pasosDados(t);
+  var dificiles=dados.filter(function(p){ return p.fecha && diaDificil(p.fecha); }).length;
+  var dias=0, ds=desde;
+  while(ds<=hasta){ dias++; ds=addDays(ds,1); }
+
+  var c=elCamino(), mejor=null, peor=null;
+  ((c&&c.lineasRojas)||[]).forEach(function(id){
+    var cu=cumplimiento(id, desde, hasta);
+    if(cu.pct==null) return;
+    var reg={ id:id, label:labelLinea(id), pct:cu.pct, hechos:cu.hechos, dias:cu.dias };
+    if(!mejor || cu.pct>mejor.pct) mejor=reg;
+    if(!peor  || cu.pct<peor.pct)  peor=reg;
+  });
+
+  var momentos=0;
+  ds=desde;
+  while(ds<=hasta){
+    var d=state.dias[ds];
+    if(d && TYPE_ID["moments"] && Array.isArray(d[TYPE_ID["moments"]])) momentos+=d[TYPE_ID["moments"]].length;
+    ds=addDays(ds,1);
+  }
+
+  return { dias:dias, desde:desde, hasta:hasta, pasos:dados.length, total:(t.pasos||[]).length,
+           dificiles:dificiles, mejor:mejor, peor:peor,
+           pausas:(t.pausas||[]).length, momentos:momentos,
+           como:comoLlegaste(desde, hasta) };
+}
+
+/* ---- CÓMO llegaste, no solo si llegaste ----
+   Axel, al definir esto: "si el usuario logra su objetivo destruyendo su
+   descanso, el sistema debe considerarlo una advertencia y no un éxito
+   completo". Recorre el tramo día por día preguntándole al semáforo cómo
+   estabas ESE día, y devuelve el reparto. La carta de cierre cambia de tono
+   según el resultado: no se felicita un logro conseguido a los golpes. */
+function comoLlegaste(desde, hasta){
+  var cuenta={ verde:0, amarillo:0, rojo:0, gris:0, sin:0 }, ds=desde, medidos=0;
+  while(ds<=hasta){
+    var d=state.dias[ds];
+    if(d && hasData(d)){
+      var e=semaforo(ds).estado;
+      cuenta[e]=(cuenta[e]||0)+1;
+      if(e==="verde"||e==="amarillo"||e==="rojo") medidos++;
+    }
+    ds=addDays(ds,1);
+  }
+  var pctRojo = medidos ? Math.round(cuenta.rojo/medidos*100) : null;
+  var pctVerde= medidos ? Math.round(cuenta.verde/medidos*100) : null;
+  /* "bien" = llegaste sosteniéndote. "costo" = llegaste, pero rompiéndote.
+     "mixto" = ni una cosa ni la otra. "sin_medir" = no hay con qué opinar. */
+  var veredicto = "sin_medir";
+  if(medidos>=7){
+    if(pctRojo>=30) veredicto="costo";
+    else if(pctVerde>=60) veredicto="bien";
+    else veredicto="mixto";
+  }
+  return { cuenta:cuenta, medidos:medidos, pctRojo:pctRojo, pctVerde:pctVerde, veredicto:veredicto };
+}
+
+/* ======================================================================
+   LA VOZ
+
+   Estas frases las escribió Axel. No son consejos de la app: son cosas que
+   él quiso decirse a sí mismo, guardadas para cuando no las tenga a mano.
+   Por eso van con su nombre y su fecha, no como si las opinara un software.
+   Si alguna vez hay que tocarlas, se tocan con él, no por estilo.
+   ====================================================================== */
+var VOZ = [
+  { t:"Acordate por qué empezaste esto. No fue para llegar rápido. Fue para llegar entero.",
+    en:["amarillo","rojo"] },
+  { t:"Estás intentando resolver tu vida demasiado rápido. Respirá. Tu objetivo sigue ahí mañana. Hoy recuperá el equilibrio primero.",
+    en:["rojo"] },
+  { t:"Hay semanas para crecer y semanas para sostener. Seguir de pie cuando todo empuja para abajo también es ganar.",
+    en:["amarillo","rojo"] },
+  { t:"No confundas avanzar con destruirte. Dormir, descansar o bajar el ritmo también forman parte del camino.",
+    en:["rojo"] },
+  { t:"Estás aprendiendo a ser estable por primera vez. Siempre fuiste el que empuja hasta romperse; esto es nuevo. Si cuesta, es porque estás cambiando algo de raíz, no porque lo estés haciendo mal.",
+    en:["amarillo","rojo"] },
+  { t:"No necesitás ganar esta semana. Necesitás seguir construyendo. Elegí un solo paso y hacelo bien. Después seguís.",
+    en:["amarillo"] },
+  { t:"Tu mejor versión no es la que más rinde. Es la que puede sostener el ritmo mañana, y pasado, y el mes que viene. Esa es la que estás construyendo.",
+    en:["verde","amarillo"] },
+  { t:"Esto es estar vivo. No hay mejor sensación que esta, y la estás construyendo vos.",
+    en:["verde"] },
+  { t:"Lo que vale la pena tarda. No rompas tu estabilidad por querer llegar antes.",
+    en:["amarillo","rojo"] },
+  { t:"Hacé lo que disfrutás sin culpa y sin mirar a los costados. El proceso es tuyo. Primero vos, después el proyecto.",
+    en:["verde","amarillo","rojo"] }
+];
+/* una frase por día y por estado: que no rote en cada repintado */
+function vozPara(estado, semilla){
+  var opciones=VOZ.filter(function(f){ return f.en.indexOf(estado)>=0; });
+  if(!opciones.length) return null;
+  var s=0, k=String(semilla||TODAY)+estado;
+  for(var i=0;i<k.length;i++) s=(s*31+k.charCodeAt(i))>>>0;
+  return opciones[s%opciones.length].t;
+}
+
+/* ======================================================================
    CONFIG
    ====================================================================== */
 function renderConfig(){
@@ -3058,22 +3959,6 @@ function renderConfig(){
     '</section>'+
     '<section class="card"><div class="card-head"><span class="ic">🎯</span><h2>Modo focus</h2></div>'+
     '<div class="field"><label>Duración por defecto (minutos)</label><input type="number" min="1" data-cfg="focusDefaultMin" value="'+esc(c.focusDefaultMin)+'"></div>'+
-    '<label class="cfg-toggle"><input type="checkbox" id="cfgSoundFocus"'+(c.soundFocus?" checked":"")+'><span>Sonido durante el foco (entrada, fondo continuo y cierre)</span></label>'+
-    '<label class="cfg-toggle"><input type="checkbox" id="cfgSoundAmbient"'+(c.soundAmbient?" checked":"")+'><span>Sonido ambiente mientras usás la app</span></label>'+
-    '<div class="snd-list" id="sndList">'+
-      '<p class="note" style="margin:14px 0 10px">Elegí el fondo. Tocá cualquiera para escucharlo.</p>'+
-      SOUNDS.map(function(s){
-        return '<button type="button" class="snd-opt'+(soundKind()===s.id?" on":"")+'" data-snd="'+s.id+'">'+
-          '<span class="snd-tx"><b>'+esc(s.name)+'</b><span>'+esc(s.desc)+'</span></span>'+
-          '<span class="snd-play" aria-hidden="true"></span></button>';
-      }).join("")+
-    '</div>'+
-    '<div class="vol-row"><div class="vol-top"><span>Volumen</span><span class="vol-val" id="volVal">'+
-      (typeof c.volumen==="number"?c.volumen:70)+'%</span></div>'+
-      '<input type="range" id="cfgVol" class="vol-range" min="0" max="100" step="5" value="'+
-      (typeof c.volumen==="number"?c.volumen:70)+'">'+
-      '<button class="btn" id="cfgProbar" style="width:100%;margin-top:10px">Probar sonido</button>'+
-      '<p class="note" style="margin-top:8px">Si no escuchás nada, fijate que el celular no esté en silencio: el navegador respeta esa llave.</p></div>'+
     '<div class="btn-row" style="margin-top:14px"><button class="btn" id="cfgSetPin">'+(c.focusPin?"Cambiar PIN":"Crear PIN de salida")+'</button>'+
       (c.focusPin?'<button class="btn danger" id="cfgClearPin">Quitar PIN</button>':'')+'</div>'+
     '<p class="note" style="margin-top:10px">El PIN es lo que te frena para salir antes de tiempo. Sin PIN, el foco no puede empezar.</p>'+
@@ -3113,32 +3998,6 @@ function renderConfig(){
   v.querySelector("#cfgImport").onclick=function(){ v.querySelector("#cfgFile").click(); };
   v.querySelector("#cfgFile").onchange=importData;
   v.querySelector("#cfgWipe").onclick=wipeData;
-  var sf=v.querySelector("#cfgSoundFocus");
-  if(sf) sf.onchange=function(){ state.config.soundFocus=sf.checked; save(); };
-  var sa=v.querySelector("#cfgSoundAmbient");
-  if(sa) sa.onchange=function(){ state.config.soundAmbient=sa.checked; save();
-    if(sa.checked){ audio(); ambientStart(); } else ambientStop(); };
-  var vol=v.querySelector("#cfgVol");
-  if(vol) vol.oninput=function(){
-    state.config.volumen=Number(vol.value); save();
-    var out=v.querySelector("#volVal"); if(out) out.textContent=vol.value+"%";
-    // el cambio se oye al toque: se reinicia lo que esté sonando con la ganancia nueva
-    if(ambient){ ambientStop(); ambientStart(); }
-    if(focusPad){ focusSoundStop(); focusSoundStart(); }
-  };
-  var pr=v.querySelector("#cfgProbar");
-  if(pr) pr.onclick=probarSonido;
-  var sl=v.querySelector("#sndList");
-  if(sl) sl.onclick=function(e){
-    var b=e.target.closest("[data-snd]"); if(!b) return;
-    var id=b.getAttribute("data-snd");
-    state.config.soundKind=id; save();
-    sl.querySelectorAll(".snd-opt").forEach(function(x){ x.classList.toggle("on", x===b); });
-    // se escucha al toque: si ya había algo sonando se cambia, si no se hace una muestra
-    if(ambient){ ambientStop(); ambientStart(); }
-    else if(focusPad){ focusSoundStop(); focusSoundStart(); }
-    else muestraSonido(id);
-  };
   var lc=v.querySelector("#lemaChips");
   if(lc) lc.onclick=function(e){ var b=e.target.closest(".chip"); if(!b) return;
     var txt=b.getAttribute("data-lema");
@@ -3335,226 +4194,6 @@ function wipeData(){
 }
 
 /* ======================================================================
-   SONIDO  (WebAudio, sintetizado, sin archivos)
-   ====================================================================== */
-var actx=null;
-function audio(){
-  if(!actx){ try{ actx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ actx=null; } }
-  if(actx && actx.state==="suspended"){ try{ actx.resume(); }catch(e){} }
-  return actx;
-}
-/* En el celular el navegador suspende el audio al bloquear la pantalla o cambiar de
-   app, y al volver no arranca solo: el pad quedaba mudo sin ningún aviso. */
-function despertarAudio(){
-  if(!actx) return;
-  if(actx.state==="suspended"){ try{ actx.resume(); }catch(e){} }
-  if(focus.active && state.config.soundFocus && !focusPad) focusSoundStart();
-}
-/* dos notas cortas para probar el volumen sin entrar al foco */
-function probarSonido(){
-  audio();
-  var v=volFactor();
-  tone(523.25,0.5,0.16*v,0); tone(783.99,0.6,0.12*v,0.14);
-}
-/* muestra de 7 segundos del ambiente elegido, para poder comparar sin activarlo */
-var muestra=null, muestraT=null;
-function muestraSonido(kind){
-  audio();
-  if(muestra){ stopPad(muestra); muestra=null; }
-  if(muestraT){ clearTimeout(muestraT); muestraT=null; }
-  muestra=makeAmbience(kind, 0.10);
-  muestraT=setTimeout(function(){ stopPad(muestra); muestra=null; muestraT=null; }, 7000);
-}
-function muestraStop(){
-  if(muestraT){ clearTimeout(muestraT); muestraT=null; }
-  if(muestra){ stopPad(muestra); muestra=null; }
-}
-function tone(freq, dur, gain, when){
-  var a=audio(); if(!a) return;
-  var t0=a.currentTime+(when||0);
-  var o=a.createOscillator(), g=a.createGain();
-  o.type="sine"; o.frequency.value=freq;
-  g.gain.setValueAtTime(0.0001, t0);
-  g.gain.linearRampToValueAtTime(gain||0.1, t0+0.05);
-  g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
-  o.connect(g); g.connect(a.destination);
-  o.start(t0); o.stop(t0+dur+0.06);
-}
-function chimeIn(){ if(!state.config.soundFocus) return; var v=volFactor();
-  tone(523.25,0.6,0.16*v,0); tone(659.25,0.65,0.13*v,0.11); tone(783.99,0.7,0.09*v,0.22); }
-function chimeOut(){ if(!state.config.soundFocus) return; var v=volFactor();
-  tone(783.99,0.55,0.14*v,0); tone(659.25,0.7,0.12*v,0.14); tone(523.25,1.0,0.10*v,0.3); }
-
-/* Pad continuo.
-   La versión anterior sonaba un acorde en A2 (110 Hz) con un lowpass a 780 Hz. En
-   auriculares se oía; en el parlante de un teléfono, no: esos altavoces no reproducen
-   casi nada por debajo de ~300 Hz. Por eso "no se escuchaba" aunque estuviera sonando.
-   Ahora el acorde vive entre 220 y 550 Hz, donde el parlante sí responde, con ondas
-   triangulares (más armónicos que la senoidal) y una capa de marea de ruido filtrado
-   que da cuerpo y se oye bien incluso en un altavoz chico. */
-function volFactor(){
-  var v=state.config.volumen;
-  if(typeof v!=="number") v=70;
-  return Math.max(0, Math.min(100, v))/100;
-}
-function ruidoBuffer(a){
-  if(a.__noise) return a.__noise;
-  var len=a.sampleRate*3, buf=a.createBuffer(1, len, a.sampleRate), d=buf.getChannelData(0);
-  var b0=0,b1=0,b2=0;
-  for(var i=0;i<len;i++){                       // ruido rosa: más natural que el blanco
-    var w=Math.random()*2-1;
-    b0=0.99765*b0+w*0.0990460; b1=0.96300*b1+w*0.2965164; b2=0.57000*b2+w*1.0526913;
-    d[i]=(b0+b1+b2+w*0.1848)*0.16;
-  }
-  a.__noise=buf; return buf;
-}
-/* Cinco ambientes, todos sintetizados en el momento: cero archivos, cero red.
-   Todos con energía entre 300 y 4000 Hz, que es lo que un parlante de teléfono
-   puede reproducir. */
-var SOUNDS=[
-  { id:"lluvia", name:"Lluvia",      desc:"Lluvia pareja sobre el techo" },
-  { id:"olas",   name:"Olas",        desc:"Mar que entra y se retira" },
-  { id:"cuenco", name:"Cuencos",     desc:"Campanas espaciadas, casi silencio" },
-  { id:"pad",    name:"Cuerdas",     desc:"Un acorde sostenido, cálido" },
-  { id:"viento", name:"Viento",      desc:"Aire entre los árboles" }
-];
-function soundKind(){
-  var k=state.config.soundKind;
-  return SOUNDS.some(function(s){ return s.id===k; }) ? k : "lluvia";
-}
-function fuenteRuido(a, destino){
-  var n=a.createBufferSource(); n.buffer=ruidoBuffer(a); n.loop=true; n.connect(destino); n.start();
-  return n;
-}
-/* Devuelve siempre { a, master, target, nodos[], timers[] } para que stopPad no
-   tenga que saber qué ambiente está sonando. */
-function makeAmbience(kind, targetGain){
-  var a=audio(); if(!a) return null;
-  var g0=targetGain*volFactor();
-  var master=a.createGain(); master.connect(a.destination);
-  master.gain.setValueAtTime(0.0001, a.currentTime);
-  master.gain.linearRampToValueAtTime(g0, a.currentTime+2.2);
-  var p={ a:a, master:master, target:g0, nodos:[], timers:[] };
-  function reg(n){ p.nodos.push(n); return n; }
-
-  if(kind==="lluvia"){
-    // cuerpo de la lluvia: ruido con los graves y los agudos recortados
-    var hp=a.createBiquadFilter(); hp.type="highpass"; hp.frequency.value=440;
-    var lp=a.createBiquadFilter(); lp.type="lowpass";  lp.frequency.value=5200;
-    var g=a.createGain(); g.gain.value=1.0;
-    hp.connect(lp); lp.connect(g); g.connect(master);
-    reg(fuenteRuido(a, hp));
-    // gotas sueltas: una segunda capa aguda que late apenas
-    var bp=a.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=2600; bp.Q.value=0.8;
-    var gg=a.createGain(); gg.gain.value=0.22;
-    bp.connect(gg); gg.connect(master);
-    reg(fuenteRuido(a, bp));
-    var l=a.createOscillator(); l.type="sine"; l.frequency.value=0.13;
-    var lg=a.createGain(); lg.gain.value=0.09;
-    l.connect(lg); lg.connect(gg.gain); l.start(); reg(l);
-  }
-  else if(kind==="olas"){
-    var lpo=a.createBiquadFilter(); lpo.type="lowpass"; lpo.frequency.value=1500; lpo.Q.value=0.5;
-    var go=a.createGain(); go.gain.value=0.45;
-    lpo.connect(go); go.connect(master);
-    reg(fuenteRuido(a, lpo));
-    // la ola: la amplitud sube y baja cada ~13 s, no el filtro (eso era el silbido)
-    var lo=a.createOscillator(); lo.type="sine"; lo.frequency.value=0.075;
-    var log=a.createGain(); log.gain.value=0.42;
-    lo.connect(log); log.connect(go.gain); lo.start(); reg(lo);
-    var lo2=a.createOscillator(); lo2.type="sine"; lo2.frequency.value=0.031;
-    var log2=a.createGain(); log2.gain.value=0.18;
-    lo2.connect(log2); log2.connect(go.gain); lo2.start(); reg(lo2);
-  }
-  else if(kind==="cuenco"){
-    // fondo casi inaudible + una campana cada 14-24 s
-    var lpc=a.createBiquadFilter(); lpc.type="lowpass"; lpc.frequency.value=900;
-    var gc=a.createGain(); gc.gain.value=0.10;
-    lpc.connect(gc); gc.connect(master);
-    reg(fuenteRuido(a, lpc));
-    var base=[329.63, 392, 261.63];
-    var idx=0;
-    function campana(){
-      if(!p.vivo) return;
-      var f0=base[idx%base.length]; idx++;
-      var t0=a.currentTime;
-      [[1,0.5],[2.76,0.22],[5.4,0.10]].forEach(function(r){    // ratios de cuenco, no armónicos
-        var o=a.createOscillator(); o.type="sine"; o.frequency.value=f0*r[0];
-        var g2=a.createGain();
-        g2.gain.setValueAtTime(0.0001,t0);
-        g2.gain.linearRampToValueAtTime(r[1],t0+0.02);
-        g2.gain.exponentialRampToValueAtTime(0.0001,t0+7.5);
-        o.connect(g2); g2.connect(master); o.start(t0); o.stop(t0+8);
-      });
-      p.timers.push(setTimeout(campana, 14000+Math.random()*10000));
-    }
-    p.vivo=true;
-    p.timers.push(setTimeout(campana, 900));
-  }
-  else if(kind==="pad"){
-    var lpp=a.createBiquadFilter(); lpp.type="lowpass"; lpp.frequency.value=2200; lpp.Q.value=0.5;
-    lpp.connect(master);
-    [[220,0.30],[329.63,0.20],[440,0.13],[554.37,0.07]].forEach(function(v,i){
-      var o=a.createOscillator(); o.type="triangle"; o.frequency.value=v[0];
-      o.detune.value=(i%2?5:-5);
-      var g3=a.createGain(); g3.gain.value=v[1];
-      o.connect(g3); g3.connect(lpp); o.start(); reg(o);
-    });
-    var lp2=a.createOscillator(); lp2.type="sine"; lp2.frequency.value=0.06;
-    var lpg=a.createGain(); lpg.gain.value=g0*0.30;
-    lp2.connect(lpg); lpg.connect(master.gain); lp2.start(); reg(lp2);
-  }
-  else { // viento
-    var bpv=a.createBiquadFilter(); bpv.type="bandpass"; bpv.frequency.value=900; bpv.Q.value=0.55;
-    var gv=a.createGain(); gv.gain.value=0.7;
-    bpv.connect(gv); gv.connect(master);
-    reg(fuenteRuido(a, bpv));
-    // ráfagas: se mueve la amplitud, muy despacio y con dos ritmos distintos
-    var v1=a.createOscillator(); v1.type="sine"; v1.frequency.value=0.05;
-    var v1g=a.createGain(); v1g.gain.value=0.35;
-    v1.connect(v1g); v1g.connect(gv.gain); v1.start(); reg(v1);
-    var v2=a.createOscillator(); v2.type="sine"; v2.frequency.value=0.017;
-    var v2g=a.createGain(); v2g.gain.value=0.22;
-    v2.connect(v2g); v2g.connect(gv.gain); v2.start(); reg(v2);
-  }
-  return p;
-}
-function makePad(targetGain){ return makeAmbience(soundKind(), targetGain); }
-function stopPad(p){
-  if(!p) return;
-  p.vivo=false;
-  (p.timers||[]).forEach(function(t){ clearTimeout(t); });
-  try{
-    var t=p.a.currentTime;
-    p.master.gain.cancelScheduledValues(t);
-    p.master.gain.setValueAtTime(Math.max(0.0001,p.target), t);
-    p.master.gain.linearRampToValueAtTime(0.0001, t+1.1);
-    setTimeout(function(){
-      (p.nodos||[]).forEach(function(n){ try{ n.stop(); }catch(e){} });
-      try{ p.master.disconnect(); }catch(e){}
-    }, 1300);
-  }catch(e){}
-}
-/* ambiente de la app (togglable) */
-var ambient=null;
-function ambientStart(){ if(!ambient) ambient=makePad(0.085); }
-function ambientStop(){ stopPad(ambient); ambient=null; }
-function armAmbient(){ if(state.config.soundAmbient) ambientStart(); }
-/* pad del modo focus (mientras dura, atado al toggle de sonido del foco) */
-var focusPad=null;
-function focusSoundStart(){ if(state.config.soundFocus && !focusPad) focusPad=makePad(0.13); }
-function focusSoundStop(){ stopPad(focusPad); focusPad=null; }
-/* tic corto y suave al marcar un hábito */
-function tick(){
-  var a=audio(); if(!a) return;
-  var t0=a.currentTime, o=a.createOscillator(), g=a.createGain();
-  o.type="triangle"; o.frequency.setValueAtTime(880,t0); o.frequency.exponentialRampToValueAtTime(1320,t0+0.06);
-  g.gain.setValueAtTime(0.0001,t0); g.gain.linearRampToValueAtTime(0.13*volFactor(),t0+0.012);
-  g.gain.exponentialRampToValueAtTime(0.0001,t0+0.16);
-  o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0+0.2);
-}
-
-/* ======================================================================
    WAKE LOCK  (mantener pantalla encendida en foco)
    ====================================================================== */
 var wakeLock=null;
@@ -3680,7 +4319,6 @@ function openFocusSetup(){
   });
   m.querySelector("#focusCancel").onclick=closeModal;
   m.querySelector("#focusStart").onclick=function(){
-    audio(); // desbloquea sonido con el gesto
     var label=(m.querySelector("#focusLabel").value||"").trim();
     var sec=chosen*60;
     state.config.focusDefaultMin=chosen; save();
@@ -3689,11 +4327,10 @@ function openFocusSetup(){
   };
 }
 function startFocus(sec, label){
-  muestraStop();
   closeModal();
   focus.active=true; focus.totalSec=sec; focus.endTime=Date.now()+sec*1000; focus.label=label||"";
   focusEl().classList.add("open");
-  reqWake(); chimeIn(); focusSoundStart();
+  reqWake();
   drawFocusRunning();
   if(focus.timer) clearInterval(focus.timer);
   focus.timer=setInterval(focusTick,250);
@@ -3735,7 +4372,7 @@ function showExitPin(stage){
     '<button class="focus-exit" id="exitBack" style="margin-top:18px">Volver al foco</button></div>';
   pinPad(f.querySelector("#exitPin"),{ title:title, sub:sub, onComplete:function(code,api){
     if(code!==state.config.focusPin){ api.reset("PIN incorrecto",true); return; }
-    if(stage===1) showExitPin(2); else { chimeOut(); endFocus(); }
+    if(stage===1) showExitPin(2); else endFocus();
   }});
   f.querySelector("#exitBack").onclick=function(){ if(focus.active) drawFocusRunning(); };
 }
@@ -3743,7 +4380,7 @@ function completeFocus(){
   if(focus.timer){ clearInterval(focus.timer); focus.timer=null; }
   focus.active=false;
   logFocus(Math.round(focus.totalSec/60));
-  chimeOut(); focusSoundStop(); relWake();
+  relWake();
   var mins=Math.round(focus.totalSec/60), f=focusEl();
   /* el foco mide concentración; el flow, presencia. Se preguntan juntos porque suelen pasar juntos. */
   var canAsk = !!TYPE_ID.flow && activeDate===TODAY;
@@ -3781,7 +4418,7 @@ function prefillFlowFromFocus(mins, label){
 }
 function endFocus(){
   if(focus.timer){ clearInterval(focus.timer); focus.timer=null; }
-  focus.active=false; relWake(); focusSoundStop();
+  focus.active=false; relWake();
   var f=focusEl(); f.classList.remove("open"); f.innerHTML="";
 }
 function logFocus(mins){
@@ -4183,7 +4820,546 @@ function renderDescu(){
     '</section>';
   }
 
-  document.getElementById("view-descu").innerHTML=html;
+  return html;
+}
+
+/* ======================================================================
+   CAMINO — pantalla
+   ====================================================================== */
+var SEM = {
+  sin:      { palabra:"Sin líneas rojas",        icono:"sem_espera", color:"var(--sem-gris)" },
+  gris:     { palabra:"Todavía te escucho",      icono:"sem_espera", color:"var(--sem-gris)" },
+  verde:    { palabra:"Vas sosteniéndote",       icono:"sem_ok",     color:"var(--sem-verde)" },
+  amarillo: { palabra:"Cuidado",                 icono:"sem_aviso",  color:"var(--sem-aviso)" },
+  rojo:     { palabra:"Estás pagando un precio", icono:"sem_alto",   color:"var(--sem-alto)" }
+};
+
+function renderCamino(){
+  var v=document.getElementById("view-camino");
+  v.innerHTML = hayCamino() ? caminoLleno() : caminoVacio();
+  bindCamino();
+}
+
+function caminoVacio(){
+  return '<section class="cam-intro">'+
+    '<span class="cam-intro-ic">'+iconSVG("brujula")+'</span>'+
+    '<h2>Todavía no definiste tu camino</h2>'+
+    '<p>No es una lista de objetivos. Es hacia dónde estás yendo, por qué, '+
+    'y sobre todo qué no vas a sacrificar para llegar.</p>'+
+    '<p class="cam-intro-2">Después vas a poder abrir tramos: las cosas concretas '+
+    'que avanzan paso a paso. El camino es el marco donde entran todas.</p>'+
+    '<button class="btn btn-primary" id="camNuevo">Definir mi camino</button>'+
+    '</section>';
+}
+
+function caminoLleno(){
+  var c=elCamino(), s=semaforo();
+  return semaforoCard(c,s) + caminoCard(c) + lineasCard(s) + tramosSeccion() + pausasCard();
+}
+
+/* ---- el semáforo ----
+   Icono + palabra + frase. Nunca solo color: un punto de color no se lee con
+   daltonismo ni de reojo, y encima acá el color es lo MENOS importante — lo que
+   pesa es la frase que escribió Axel el día que definió el camino. */
+function semaforoCard(c, s){
+  var m=SEM[s.estado]||SEM.gris;
+  var cuerpo="";
+
+  if(s.estado==="gris"){
+    var faltan=s.faltan||0;
+    cuerpo='<p class="sem-detalle">'+
+      (faltan ? "Necesito "+faltan+" día"+(faltan===1?"":"s")+" más de registro anteriores a este camino para poder comparar cómo venías."
+              : "Todavía no hay suficientes días registrados esta semana para opinar.")+
+      '</p><p class="sem-detalle sem-suave">Prefiero decirte que no sé antes que inventarte un verde.</p>';
+  } else if(s.estado==="sin"){
+    cuerpo='<p class="sem-detalle">Tu camino no tiene líneas rojas marcadas, así que no hay nada que cuidar todavía.</p>';
+  } else if(s.estado==="verde"){
+    cuerpo='<p class="sem-detalle">Estás avanzando sin romper lo que dijiste que no ibas a romper. '+
+      'Eso es exactamente lo difícil.</p>';
+  } else {
+    /* solo las tres peores: siete renglones de malas noticias no informan, abruman */
+    var top=s.caidas.slice(0,3), resto=s.caidas.length-top.length;
+    cuerpo='<ul class="sem-caidas">'+top.map(function(l){
+      /* "antes venías 6 de cada 7" se entiende; "86 de cada 100" hay que traducirlo */
+      var antes=Math.round(l.base.pct*l.rec.dias/100);
+      return '<li><b>'+esc(l.label)+'</b>: '+l.rec.hechos+' de '+l.rec.dias+' días esta semana. '+
+        '<span>Antes de este camino venías '+antes+' de cada '+l.rec.dias+'.</span></li>';
+    }).join("")+'</ul>'+
+    (resto>0?'<p class="sem-detalle sem-suave">Y '+resto+' línea'+(resto===1?"":"s")+' más cayendo.</p>':"");
+  }
+
+  /* la voz: no es la app aconsejando, es Axel hablándose a sí mismo */
+  var frase=vozPara(s.estado, TODAY);
+  var voz = frase ? '<div class="sem-voz"><p>'+esc(frase)+'</p></div>' : "";
+
+  /* el contrato, con su fecha: lo escribiste vos, no lo opina un software */
+  var contrato = (c.frase && (s.estado==="amarillo"||s.estado==="rojo"))
+    ? '<div class="sem-contrato">'+
+        '<div class="sem-contrato-h">Lo escribiste vos el '+longDate(c.creado)+'</div>'+
+        '<blockquote>'+esc(c.frase)+'</blockquote></div>'
+    : "";
+
+  var acciones="";
+  if(s.estado==="rojo" || s.estado==="amarillo"){
+    var abiertos=tramosActivos();
+    if(abiertos.length) acciones='<div class="sem-acc"><button class="btn" data-act="pausar">'+
+      'Pausar un tramo unos días</button></div>';
+  }
+
+  return '<section class="sem-card sem-'+s.estado+'">'+
+    '<div class="sem-top">'+
+      '<span class="sem-ic">'+iconSVG(m.icono)+'</span>'+
+      '<span class="sem-palabra">'+esc(m.palabra)+'</span>'+
+    '</div>'+cuerpo+contrato+voz+acciones+'</section>';
+}
+
+function caminoCard(c){
+  return '<section class="card cam-card">'+
+    '<div class="card-head"><span class="ic">'+iconSVG("brujula")+'</span><h2>Mi camino</h2>'+
+      '<button class="cam-edit" data-act="editcam">editar</button></div>'+
+    '<p class="cam-prop">'+esc(c.proposito)+'</p>'+
+    (c.porque?'<p class="cam-porque">'+esc(c.porque)+'</p>':"")+
+    '</section>';
+}
+
+/* ---- las líneas rojas, con su verdad al lado ---- */
+function lineasCard(s){
+  if(!s.lineas.length) return "";
+  var filas=s.lineas.map(function(l){
+    var estado="", cls="";
+    if(l.caida==null){ estado="sin datos"; cls="lr-sin"; }
+    else if(l.caida>=SEM_CAIDA_GRAVE){ estado="cayó fuerte"; cls="lr-mal"; }
+    else if(l.caida>=SEM_CAIDA_AVISO){ estado="cayendo"; cls="lr-aviso"; }
+    else if(l.caida<=-10){ estado="mejoró"; cls="lr-mejor"; }
+    /* 0 de 7 y "sostenida" al lado se lee como un error. Si no la venías haciendo
+       antes tampoco, el semáforo no puede protegerla: decilo, no la pintes de verde. */
+    else if(l.rec.pct===0 && l.base.pct<25){ estado="no la hacés"; cls="lr-sin"; }
+    else { estado="sostenida"; cls="lr-ok"; }
+    var semana=(l.rec.dias? l.rec.hechos+"/"+l.rec.dias : "—");
+    return '<li class="'+cls+'"><span class="lr-punto"></span>'+
+      '<span class="lr-lab">'+esc(l.label)+'</span>'+
+      '<span class="lr-sem">'+semana+'</span>'+
+      '<span class="lr-est">'+estado+'</span></li>';
+  }).join("");
+  return '<section class="card">'+
+    '<div class="card-head"><span class="ic">'+iconSVG("corazon")+'</span><h2>Nunca voy a sacrificar</h2></div>'+
+    '<p class="note" style="margin-top:0;margin-bottom:14px">Los últimos 7 días, comparados con cómo venías antes de empezar el camino.</p>'+
+    '<ul class="lr-list">'+filas+'</ul></section>';
+}
+
+/* ---- el sendero: muestra el costo, no el porcentaje ----
+   Cada paso deja una marca. El tramo entre marca y marca cambia de grosor
+   según tu estabilidad de esos días. Todas las apps dibujan el progreso;
+   ninguna dibuja lo que te costó. */
+function estabilidadEntre(desde, hasta){
+  var suma=0, n=0, ds=desde;
+  while(ds<=hasta){
+    var d=state.dias[ds];
+    if(d && scoreable(d)){ suma+=score(d); n++; }
+    ds=addDays(ds,1);
+  }
+  return n ? Math.round(suma/n) : null;
+}
+function senderoSVG(t){
+  var dados=pasosDados(t).filter(function(p){ return p.fecha; })
+    .sort(function(a,b){ return a.fecha<b.fecha?-1:1; });
+  var hitos=[t.creado].concat(dados.map(function(p){ return p.fecha; }));
+  if(hitos[hitos.length-1]!==TODAY) hitos.push(TODAY);
+  var W=300, H=42, y=H/2, col=colorTramo(t), seg="";
+  var pasoX=(W-16)/Math.max(1,hitos.length-1);
+  for(var i=0;i<hitos.length-1;i++){
+    var est=estabilidadEntre(hitos[i], hitos[i+1]);
+    /* Bandas, no una rampa continua: la estabilidad real se mueve en un rango
+       estrecho (40-70) y una rampa lineal daba trazos casi idénticos. Con bandas
+       la diferencia entre un tramo firme y uno quebrado se ve de un vistazo.
+       Sin datos = punteado fino: no sabemos cómo estuviste, no lo inventamos. */
+    var gr = est==null ? 1.5 : (est<35 ? 2 : est<55 ? 4 : est<75 ? 7 : 10);
+    var x1=8+i*pasoX, x2=8+(i+1)*pasoX;
+    seg+='<line x1="'+x1.toFixed(1)+'" y1="'+y+'" x2="'+x2.toFixed(1)+'" y2="'+y+'" '+
+      'stroke="'+col+'" stroke-width="'+gr.toFixed(1)+'" stroke-linecap="round" '+
+      'opacity="'+(est==null?.34:.9)+'"'+(est==null?' stroke-dasharray="3 4"':'')+'></line>';
+  }
+  var marcas=dados.map(function(p,i){
+    var x=8+(i+1)*pasoX;
+    var dif=diaDificil(p.fecha);
+    /* el paso dado en un día difícil lleva núcleo lleno: dar un paso un día bueno
+       es rutina, darlo un día malo es identidad */
+    return '<circle cx="'+x.toFixed(1)+'" cy="'+y+'" r="'+(dif?6.5:5.5)+'" fill="var(--card-1)" '+
+      'stroke="'+col+'" stroke-width="'+(dif?2.6:2)+'"></circle>'+
+      (dif?'<circle cx="'+x.toFixed(1)+'" cy="'+y+'" r="2.2" fill="'+col+'"></circle>':"");
+  }).join("");
+  return '<svg class="sendero" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'+
+    seg+marcas+'</svg>';
+}
+
+function tramosSeccion(){
+  var abiertos=tramos().filter(function(t){ return !t.cerrado; });
+  var cerrados=tramos().filter(function(t){ return !!t.cerrado; });
+  var html='<div class="tr-head"><h2>Tramos</h2>'+
+    (tramosActivos().length<MAX_TRAMOS
+      ? '<button class="btn btn-sm" data-act="nuevotramo">＋ Nuevo</button>'
+      : '<span class="tr-tope">'+MAX_TRAMOS+' abiertos</span>')+'</div>';
+  if(!abiertos.length){
+    html+='<p class="tr-vacio">Todavía no abriste ningún tramo. Un tramo es algo concreto '+
+      'que avanza: terminar la carrera, conseguir los primeros clientes, lanzar algo.</p>';
+  } else {
+    /* sin esto, el grosor del trazo es un adorno que nadie descifra */
+    html+='<p class="tr-leyenda">Cada punto es un paso que diste. El grosor del trazo '+
+      'es tu estabilidad en esos días: fino quiere decir que avanzaste a costa tuya.</p>';
+  }
+  abiertos.forEach(function(t){ html+=tramoCard(t); });
+  if(cerrados.length){
+    html+='<div class="tr-head tr-head-2"><h2>Terminados</h2></div>';
+    cerrados.forEach(function(t){ html+=tramoCerrado(t); });
+  }
+  return '<section class="tramos">'+html+'</section>';
+}
+
+function tramoCard(t){
+  var st=tramoStats(t), pend=pasosPendientes(t), pausado=enPausa(t);
+  var col=colorTramo(t);
+  var prox=pend.length ? '<p class="tr-prox"><span class="tr-prox-ic">'+iconSVG("paso")+'</span>'+esc(pend[0].txt)+'</p>' : "";
+  var pausa = pausado ? '<div class="tr-pausa"><span>'+iconSVG("pausa")+'</span>En pausa hasta '+
+      prettyDate((t.pausas.filter(function(p){return !p.hasta||p.hasta>=TODAY;})[0]||{}).hasta||TODAY)+
+      ' · <button class="tr-link" data-act="reanudar" data-t="'+t.id+'">reanudar ahora</button></div>' : "";
+  var dificiles = st.dificiles ? ' · <b>'+st.dificiles+'</b> en días difíciles' : "";
+  return '<article class="card tr-card'+(pausado?" tr-off":"")+'" style="--tr:'+col+'" data-t="'+t.id+'">'+
+    '<div class="tr-top"><span class="tr-dot"></span><h3>'+esc(t.nombre)+'</h3></div>'+
+    senderoSVG(t)+
+    '<p class="tr-meta"><b>'+st.pasos+'</b> de '+st.total+' pasos'+dificiles+'</p>'+
+    prox+pausa+
+    '<div class="tr-acc">'+
+      '<button class="btn btn-sm" data-act="vertramo" data-t="'+t.id+'">Ver pasos</button>'+
+      (pausado?"":'<button class="btn btn-sm" data-act="pausartramo" data-t="'+t.id+'">Pausar</button>')+
+      (pend.length?"":'<button class="btn btn-sm btn-primary" data-act="cerrartramo" data-t="'+t.id+'">Cerrar tramo</button>')+
+    '</div></article>';
+}
+
+function tramoCerrado(t){
+  var st=tramoStats(t);
+  return '<article class="card tr-card tr-fin" style="--tr:'+colorTramo(t)+'" data-t="'+t.id+'">'+
+    '<div class="tr-top"><span class="tr-dot"></span><h3>'+esc(t.nombre)+'</h3></div>'+
+    '<p class="tr-meta">'+st.pasos+' pasos · '+st.dias+' días · cerrado el '+prettyDate(t.cerrado)+'</p>'+
+    (t.cierre&&t.cierre.texto?'<blockquote class="tr-cierre">'+esc(t.cierre.texto)+'</blockquote>':"")+
+    '<div class="tr-acc"><button class="btn btn-sm" data-act="vercarta" data-t="'+t.id+'">Leer la carta</button></div>'+
+    '</article>';
+}
+
+/* ---- pausar suma ----
+   Toda app de productividad castiga la pausa. Si esta sostiene que no castiga
+   el fallo, tiene que premiar el freno con la misma letra grande que un logro. */
+function pausasCard(){
+  var n=vecesQueElegisteEstabilidad();
+  if(!n) return "";
+  return '<section class="card pausas-card">'+
+    '<div class="pausas-n">'+n+'</div>'+
+    '<p class="pausas-t">'+(n===1?"vez que elegiste":"veces que elegiste")+' tu estabilidad por encima del objetivo</p>'+
+    '<p class="pausas-s">No es tiempo perdido. Es la única razón por la que seguís acá.</p>'+
+    '</section>';
+}
+
+/* ---- qué puede ser una línea roja ----
+   No solo hábitos de tildar: una escala (ansiedad), un nivel mental
+   (sobrepensamiento), un tramo de red o una racha virtual. Las líneas rojas de
+   Axel incluyen las cuatro clases; si solo aceptáramos checks, tres de sus ocho
+   serían decorativas. */
+function lineasCandidatas(){
+  var out=[];
+  visibleItems().forEach(function(it){
+    if(isCheckable(it) || it.type==="slider" ||
+       (it.type==="select" && (it.score==="mental" || it.score==="noise")))
+      out.push({ id:it.id, label:labelLinea(it.id) });
+  });
+  VIRTUAL_STREAKS.forEach(function(v){
+    if(v.needs && !TYPE_ID[v.needs]) return;
+    out.push({ id:v.id, label:labelLinea(v.id) });
+  });
+  return out;
+}
+
+function bindCamino(){
+  var v=document.getElementById("view-camino");
+  v.onclick=function(e){
+    var b=e.target.closest("[data-act],#camNuevo"); if(!b) return;
+    var act=b.id==="camNuevo" ? "editcam" : b.getAttribute("data-act");
+    var t=b.getAttribute("data-t") ? tramoPorId(b.getAttribute("data-t")) : null;
+    if(act==="editcam")      modalCamino();
+    else if(act==="nuevotramo") modalTramo();
+    else if(act==="vertramo")   modalPasos(t);
+    else if(act==="pausartramo")modalPausa(t);
+    else if(act==="pausar")     modalPausa(tramosActivos()[0]);
+    else if(act==="reanudar"){ reanudarTramo(t); renderCamino(); }
+    else if(act==="cerrartramo")modalCierre(t);
+    else if(act==="vercarta")   modalCarta(t);
+  };
+}
+
+/* ---- alta y edición del Camino ---- */
+function modalCamino(){
+  var c=elCamino()||{ proposito:"", porque:"", frase:"", lineasRojas:[] };
+  var elegidas=(c.lineasRojas||[]).slice();
+  var m=document.getElementById("modal");
+
+  function filasLineas(){
+    return lineasCandidatas().map(function(x){
+      var cu=cumplimientoUltimos30(x.id);
+      var on=elegidas.indexOf(x.id)>=0;
+      /* el dato al lado no es decorativo: una línea que no venís cumpliendo no
+         puede caer, así que el semáforo nunca la va a poder proteger */
+      var dato = cu.dias
+        ? cu.hechos+" de "+cu.dias+" días"
+        : "sin registro";
+      var flojo = cu.dias && cu.pct!=null && cu.pct<25;
+      return '<button type="button" class="lc'+(on?" on":"")+(flojo?" lc-flojo":"")+'" data-lr="'+x.id+'">'+
+        '<span class="lc-box"></span>'+
+        '<span class="lc-lab">'+esc(x.label)+'</span>'+
+        '<span class="lc-dato">'+dato+'</span></button>';
+    }).join("");
+  }
+  function draw(){
+    m.innerHTML='<div class="grab"></div><div class="mscroll">'+
+      '<h3>Mi camino</h3>'+
+      '<p class="msub">No es un objetivo con fecha. Es hacia dónde vas y qué no vas a sacrificar para llegar.</p>'+
+      '<div class="field"><label>¿Hacia dónde vas?</label>'+
+        '<textarea id="cmProp" rows="3" placeholder="Ej: construir una vida estable mientras desarrollo lo que quiero que sea mi trabajo">'+esc(c.proposito)+'</textarea></div>'+
+      '<div class="field"><label>¿Por qué?</label>'+
+        '<p class="fhint">Cuando la motivación baje, esto es lo que vas a releer.</p>'+
+        '<textarea id="cmPorque" rows="3" placeholder="Lo que te movió a empezar…">'+esc(c.porque)+'</textarea></div>'+
+      '<div class="field"><label>Lo que te vas a decir cuando estés yendo demasiado rápido</label>'+
+        '<p class="fhint">Escribilo con tus palabras y en primera persona. Cuando el semáforo se ponga en amarillo o en rojo, la app no te va a dar consejos: te va a mostrar esto, con la fecha de hoy.</p>'+
+        '<textarea id="cmFrase" rows="3" placeholder="Ej: si para cumplir un objetivo tengo que romper estas líneas, el problema no es el objetivo sino el camino.">'+esc(c.frase)+'</textarea></div>'+
+      '<div class="field"><label>Nunca voy a sacrificar</label>'+
+        '<p class="fhint">Al lado de cada uno está cuánto lo venís cumpliendo en los últimos 30 días. Lo que casi no hacés todavía no se puede sacrificar, así que el semáforo no va a poder cuidarlo.</p>'+
+        '<div class="lc-list" id="cmLineas">'+filasLineas()+'</div></div>'+
+      '<div class="btn-row" style="margin-top:16px">'+
+        '<button class="btn" id="cmCancel">Cancelar</button>'+
+        '<button class="btn btn-primary" id="cmOk" style="flex:1">Guardar</button></div>'+
+      '<p class="merr" id="cmErr"></p></div>';
+    m.querySelector("#cmLineas").onclick=function(e){
+      var b=e.target.closest("[data-lr]"); if(!b) return;
+      var id=b.getAttribute("data-lr"), i=elegidas.indexOf(id);
+      if(i>=0) elegidas.splice(i,1); else elegidas.push(id);
+      b.classList.toggle("on", elegidas.indexOf(id)>=0);
+    };
+    m.querySelector("#cmCancel").onclick=closeModal;
+    m.querySelector("#cmOk").onclick=function(){
+      var datos={ proposito:m.querySelector("#cmProp").value,
+                  porque:m.querySelector("#cmPorque").value,
+                  frase:m.querySelector("#cmFrase").value,
+                  lineasRojas:elegidas };
+      var r = hayCamino() ? editarCamino(datos) : crearCamino(datos);
+      if(!r.ok){ m.querySelector("#cmErr").textContent=r.error; return; }
+      closeModal(); renderCamino(); renderHoy();
+    };
+  }
+  draw(); openModal();
+}
+
+/* ---- alta de un tramo ---- */
+function modalTramo(){
+  var m=document.getElementById("modal");
+  var color=colorLibre(), pasos=[""];
+  function draw(){
+    m.innerHTML='<div class="grab"></div><div class="mscroll">'+
+      '<h3>Nuevo tramo</h3>'+
+      '<p class="msub">Algo concreto que avanza paso a paso, dentro de tu camino.</p>'+
+      '<div class="field"><label>¿Qué querés lograr?</label>'+
+        '<input type="text" id="trNombre" placeholder="Ej: terminar la carrera"></div>'+
+      '<div class="field"><label>¿Por qué querés lograrlo?</label>'+
+        '<textarea id="trPorque" rows="2" placeholder="Para releerlo el día que no tengas ganas…"></textarea></div>'+
+      '<div class="field"><label>¿Qué pasaría si no lo lográs ahora?</label>'+
+        '<p class="fhint">Responderla de entrada le saca presión a todo lo demás.</p>'+
+        '<textarea id="trSiNo" rows="2" placeholder="Ej: no pasa nada, lo vuelvo a intentar. No define mi valor."></textarea></div>'+
+      '<div class="field"><label>Tu paso más chico posible</label>'+
+        '<p class="fhint">El que podés dar incluso en un día malo. La app te lo va a ofrecer cuando no estés bien.</p>'+
+        '<input type="text" id="trMin" placeholder="Ej: leer una página de apuntes"></div>'+
+      '<div class="field"><label>Color</label>'+
+        '<div class="col-list" id="trCol">'+CAMINO_COLORES.map(function(x){
+          return '<button type="button" class="col-opt'+(x.id===color?" on":"")+'" data-c="'+x.id+'" '+
+            'style="--c:'+x.hex+'" aria-label="'+esc(x.nombre)+'"></button>';
+        }).join("")+'</div></div>'+
+      '<div class="field"><label>Pasos</label>'+
+        '<p class="fhint">No un porcentaje: pasos. Podés agregar más después.</p>'+
+        '<div id="trPasos">'+pasos.map(function(p,i){
+          return '<input type="text" class="paso-in" data-i="'+i+'" value="'+esc(p)+'" placeholder="Paso '+(i+1)+'">';
+        }).join("")+'</div>'+
+        '<button class="btn btn-sm" id="trAdd" style="margin-top:8px">＋ Otro paso</button></div>'+
+      '<div class="btn-row" style="margin-top:16px">'+
+        '<button class="btn" id="trCancel">Cancelar</button>'+
+        '<button class="btn btn-primary" id="trOk" style="flex:1">Abrir tramo</button></div>'+
+      '<p class="merr" id="trErr"></p></div>';
+    m.querySelector("#trCol").onclick=function(e){
+      var b=e.target.closest("[data-c]"); if(!b) return;
+      color=b.getAttribute("data-c");
+      m.querySelectorAll(".col-opt").forEach(function(x){ x.classList.toggle("on", x===b); });
+    };
+    function leerPasos(){
+      pasos=[].map.call(m.querySelectorAll(".paso-in"), function(i){ return i.value; });
+    }
+    m.querySelector("#trAdd").onclick=function(){ leerPasos(); pasos.push(""); draw();
+      var ins=m.querySelectorAll(".paso-in"); if(ins.length) ins[ins.length-1].focus(); };
+    m.querySelector("#trCancel").onclick=closeModal;
+    m.querySelector("#trOk").onclick=function(){
+      leerPasos();
+      var r=crearTramo({ nombre:m.querySelector("#trNombre").value,
+        porque:m.querySelector("#trPorque").value,
+        siNoLogro:m.querySelector("#trSiNo").value,
+        pasoMinimo:m.querySelector("#trMin").value,
+        color:color,
+        pasos:pasos.filter(function(p){ return p.trim(); }) });
+      if(!r.ok){ m.querySelector("#trErr").textContent=r.error; return; }
+      closeModal(); renderCamino(); renderHoy();
+    };
+  }
+  draw(); openModal();
+}
+
+/* ---- ver y marcar pasos ---- */
+function modalPasos(t){
+  if(!t) return;
+  var m=document.getElementById("modal");
+  function draw(){
+    var pasos=t.pasos||[];
+    m.innerHTML='<div class="grab"></div><div class="mscroll">'+
+      '<h3>'+esc(t.nombre)+'</h3>'+
+      (t.porque?'<p class="msub">'+esc(t.porque)+'</p>':"")+
+      '<ul class="ps-list">'+(pasos.length?pasos.map(function(p){
+        var dif=p.hecho && p.fecha && diaDificil(p.fecha);
+        return '<li class="ps'+(p.hecho?" done":"")+'">'+
+          '<button type="button" class="ps-box" data-p="'+p.id+'" aria-pressed="'+(p.hecho?"true":"false")+'"></button>'+
+          '<span class="ps-tx">'+esc(p.txt)+
+            (p.hecho&&p.fecha?'<span class="ps-when">'+prettyDate(p.fecha)+(dif?' · fue un día difícil':'')+'</span>':'')+
+          '</span>'+
+          '<button type="button" class="ps-del" data-del="'+p.id+'" aria-label="Borrar paso">×</button></li>';
+      }).join(""):'<li class="ps-vacio">Todavía no hay pasos.</li>')+'</ul>'+
+      '<div class="field" style="margin-top:14px">'+
+        '<input type="text" id="psNuevo" placeholder="Agregar un paso…"></div>'+
+      (t.siNoLogro?'<div class="ps-sino"><span>Si no lo lográs ahora</span><p>'+esc(t.siNoLogro)+'</p></div>':"")+
+      '<div class="btn-row" style="margin-top:14px">'+
+        '<button class="btn" id="psClose" style="flex:1">Listo</button></div></div>';
+    m.querySelector(".ps-list").onclick=function(e){
+      var b=e.target.closest("[data-p]");
+      if(b){ var id=b.getAttribute("data-p");
+        var p=(t.pasos||[]).filter(function(x){return x.id===id;})[0];
+        if(p && p.hecho) desmarcarPaso(t,id); else marcarPaso(t,id,TODAY);
+        draw(); return; }
+      var d=e.target.closest("[data-del]");
+      if(d){ borrarPaso(t, d.getAttribute("data-del")); draw(); }
+    };
+    var inp=m.querySelector("#psNuevo");
+    inp.onkeydown=function(e){ if(e.key==="Enter"){ agregarPaso(t, inp.value); draw(); m.querySelector("#psNuevo").focus(); } };
+    m.querySelector("#psClose").onclick=function(){ closeModal(); renderCamino(); renderHoy(); };
+  }
+  draw(); openModal();
+}
+
+/* ---- pausar: la app propone frenar, y el freno queda registrado como decisión ---- */
+function modalPausa(t){
+  if(!t) return;
+  var m=document.getElementById("modal"), dias=3;
+  m.innerHTML='<div class="grab"></div>'+
+    '<h3>Pausar «'+esc(t.nombre)+'»</h3>'+
+    '<p class="msub">Frenar no es abandonar. Queda anotado como lo que es: elegiste tu estabilidad por encima del objetivo.</p>'+
+    '<div class="field"><label>¿Cuántos días?</label>'+
+      '<div class="pz-list" id="pzDias">'+[3,7,14,30].map(function(n){
+        return '<button type="button" class="pz'+(n===3?" on":"")+'" data-n="'+n+'">'+n+' días</button>';
+      }).join("")+'</div></div>'+
+    '<div class="field"><label>¿Qué está pasando?</label>'+
+      '<input type="text" id="pzMotivo" placeholder="Ej: dormí cuatro horas toda la semana"></div>'+
+    '<div class="btn-row" style="margin-top:16px">'+
+      '<button class="btn" id="pzCancel">Cancelar</button>'+
+      '<button class="btn btn-primary" id="pzOk" style="flex:1">Pausar</button></div>';
+  m.querySelector("#pzDias").onclick=function(e){
+    var b=e.target.closest("[data-n]"); if(!b) return;
+    dias=Number(b.getAttribute("data-n"));
+    m.querySelectorAll(".pz").forEach(function(x){ x.classList.toggle("on", x===b); });
+  };
+  m.querySelector("#pzCancel").onclick=closeModal;
+  m.querySelector("#pzOk").onclick=function(){
+    pausarTramo(t, dias, m.querySelector("#pzMotivo").value);
+    closeModal(); renderCamino(); renderHoy();
+  };
+  openModal();
+}
+
+/* ---- la carta ----
+   No hay "¡Felicitaciones!". Hay datos reales de lo que pasó, y un veredicto
+   sobre CÓMO llegaste. Axel, al definirlo: "si el usuario logra su objetivo
+   destruyendo su descanso, el sistema debe considerarlo una advertencia y no un
+   éxito completo". Por eso el veredicto "costo" no felicita: nombra el precio. */
+function cartaLineas(t){
+  var s=tramoStats(t), L=[];
+  L.push("Empezaste el "+longDate(s.desde)+" y lo cerraste el "+longDate(s.hasta)+". "+
+    s.dias+" día"+(s.dias===1?"":"s")+".");
+  if(s.pasos){
+    var f="Diste "+s.pasos+" paso"+(s.pasos===1?"":"s")+".";
+    if(s.dificiles) f+=" "+(s.dificiles===1?"Uno de ellos":s.dificiles+" de ellos")+
+      " en día"+(s.dificiles===1?"":"s")+" en que tu estabilidad estaba por debajo de 40. "+
+      (s.dificiles===1?"Ese cuenta":"Esos cuentan")+" distinto.";
+    L.push(f);
+  }
+  if(s.mejor) L.push("La línea que mejor sostuviste fue "+s.mejor.label.toLowerCase()+
+    ": "+s.mejor.hechos+" de "+s.mejor.dias+" días.");
+  if(s.peor && s.mejor && s.peor.id!==s.mejor.id && s.peor.pct<50)
+    L.push("La que más te costó fue "+s.peor.label.toLowerCase()+": "+s.peor.hechos+" de "+s.peor.dias+".");
+  if(s.pausas) L.push("Pausaste "+(s.pausas===1?"una vez":s.pausas+" veces")+
+    ". Y "+(s.pausas===1?"volviste":"volviste todas las veces")+".");
+  if(s.momentos) L.push("Durante este tramo registraste "+s.momentos+
+    " momento"+(s.momentos===1?"":"s")+" que disfrutaste.");
+  return L;
+}
+function cartaVeredicto(t){
+  var s=tramoStats(t).como;
+  if(s.veredicto==="costo")
+    return { tono:"costo", t:"Llegaste, pero pagaste por llegar.",
+      p:"El "+s.pctRojo+"% de los días de este tramo estuviste rompiendo tus propias líneas rojas. "+
+        "Terminarlo está bien. Terminarlo así, no. La próxima vez el objetivo puede ser el mismo; el camino, no." };
+  if(s.veredicto==="bien")
+    return { tono:"bien", t:"Llegaste, y llegaste entero.",
+      p:"El "+s.pctVerde+"% de los días sostuviste lo que dijiste que no ibas a sacrificar. "+
+        "Eso es lo difícil, y es lo que casi nadie mide." };
+  if(s.veredicto==="mixto")
+    return { tono:"mixto", t:"Llegaste.",
+      p:"Hubo semanas en que sostuviste y semanas en que no. No es poco: la mayoría de las veces se rompe todo o no se avanza nada." };
+  return { tono:"sin", t:"Llegaste.",
+    p:"No hay suficientes días registrados como para decirte cómo estuviste durante el camino, así que no te lo voy a inventar." };
+}
+function modalCierre(t){
+  if(!t) return;
+  var m=document.getElementById("modal"), v=cartaVeredicto(t);
+  m.innerHTML='<div class="grab"></div><div class="mscroll">'+
+    '<div class="carta carta-'+v.tono+'">'+
+      '<h3>'+esc(v.t)+'</h3>'+
+      '<p class="carta-v">'+esc(v.p)+'</p>'+
+      '<div class="carta-datos">'+cartaLineas(t).map(function(l){ return '<p>'+esc(l)+'</p>'; }).join("")+'</div>'+
+      '<div class="field carta-preg"><label>¿En quién te convertiste?</label>'+
+        '<p class="fhint">Lo importante no fue solamente llegar.</p>'+
+        '<textarea id="ccTexto" rows="4" placeholder="Escribilo para vos. Vas a poder releerlo."></textarea></div>'+
+    '</div>'+
+    '<div class="btn-row"><button class="btn" id="ccCancel">Todavía no</button>'+
+      '<button class="btn btn-primary" id="ccOk" style="flex:1">Cerrar el tramo</button></div></div>';
+  m.querySelector("#ccCancel").onclick=closeModal;
+  m.querySelector("#ccOk").onclick=function(){
+    cerrarTramo(t, m.querySelector("#ccTexto").value);
+    closeModal(); renderCamino(); renderHoy();
+  };
+  openModal();
+}
+function modalCarta(t){
+  if(!t) return;
+  var m=document.getElementById("modal"), v=cartaVeredicto(t);
+  m.innerHTML='<div class="grab"></div><div class="mscroll">'+
+    '<div class="carta carta-'+v.tono+'">'+
+      '<h3>'+esc(t.nombre)+'</h3>'+
+      '<p class="carta-v">'+esc(v.p)+'</p>'+
+      '<div class="carta-datos">'+cartaLineas(t).map(function(l){ return '<p>'+esc(l)+'</p>'; }).join("")+'</div>'+
+      (t.cierre&&t.cierre.texto
+        ? '<div class="carta-vos"><span>Lo que escribiste el '+longDate(t.cierre.fecha)+'</span>'+
+          '<blockquote>'+esc(t.cierre.texto)+'</blockquote></div>' : "")+
+    '</div>'+
+    '<div class="btn-row"><button class="btn" id="cvClose" style="flex:1">Cerrar</button></div></div>';
+  m.querySelector("#cvClose").onclick=closeModal;
+  openModal();
 }
 
 /* ======================================================================
@@ -4194,7 +5370,7 @@ var TABS=[
   { id:"cal",    label:"Mes",       icon:'<rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9h18M8 2.5v3M16 2.5v3"/>' },
   { id:"graf",   label:"Gráficos",  icon:'<path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/>' },
   { id:"rachas", label:"Rachas",    icon:'<path d="M12 3c1.5 3 4 4.5 4 8a4 4 0 0 1-8 0c0-1 .3-1.8.7-2.5C9 10 9.5 12 11 12c0-2.5 0-5 1-9z"/>' },
-  { id:"descu",  label:"Descubrí",  icon:'<path d="M12 3.2c-3.6 0-6.5 2.8-6.5 6.3 0 2.4 1.3 4 2.4 5.2.6.7.9 1.3.9 2.1v.4h6.4v-.4c0-.8.3-1.4.9-2.1 1.1-1.2 2.4-2.8 2.4-5.2 0-3.5-2.9-6.3-6.5-6.3z"/><path d="M9.8 20.6h4.4"/>' },
+  { id:"camino", label:"Camino",    icon:'<circle cx="12" cy="12" r="8.6"/><path d="M15.2 8.8 13.6 13.6 8.8 15.2l1.6-4.8z"/>' },
   { id:"config", label:"Ajustes",   icon:'<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L16.2 3H11.8l-.4 2.5a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 5 12a7 7 0 0 0 .1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.5h4.4l.4-2.5a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5A7 7 0 0 0 19 12z"/>' },
 ];
 var current="hoy";
@@ -4209,7 +5385,6 @@ function renderTabbar(){
   });
 }
 function switchTab(id){
-  if(current==="config" && id!=="config") muestraStop();
   current=id;
   document.querySelectorAll(".tab-view").forEach(function(v){ v.classList.remove("active"); });
   document.getElementById("view-"+id).classList.add("active");
@@ -4217,7 +5392,7 @@ function switchTab(id){
   if(id==="cal") renderCal();
   else if(id==="graf") renderGraf();
   else if(id==="rachas") renderRachas();
-  else if(id==="descu") renderDescu();
+  else if(id==="camino") renderCamino();
   else if(id==="config") renderConfig();
   else if(id==="hoy") renderHoy();
   window.scrollTo({top:0,behavior:"smooth"});
@@ -4307,14 +5482,12 @@ function init(){
   initParticles();
   if(!state.flags.onboardingSeen){ showOnboard(showSplash); }
   else { showSplash(); }
-  document.addEventListener("pointerdown", function armOnce(){ armAmbient(); }, { once:true });
   if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(function(){}); }
   // cerrar modal tocando el fondo
   document.getElementById("modalbg").addEventListener("click", function(e){ if(e.target.id==="modalbg") closeModal(); });
   // si cambió el día real mientras la app estaba abierta
   document.addEventListener("visibilitychange", function(){
     if(!document.hidden){
-      despertarAudio();
       if(focus.active){ reqWake(); focusTick(); }
       var t=iso(new Date());
       if(t!==TODAY){ TODAY=t; if(activeDate!==t){ activeDate=t; if(current==="hoy") renderHoy(); } }

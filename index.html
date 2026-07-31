@@ -71,6 +71,11 @@
   --camino:#E85D9F;
   --camino-2:#F2A0C4;
   --camino-luz:rgba(232,93,159,.13);
+  /* Volver: verde-agua frío. Tenía que separarse del ámbar del semáforo y del
+     naranja de drive, que son los dos colores que gritan en esta app. Este no
+     grita: es el color de "acá se baja", y no se usa para ningún estado. */
+  --vol:#5DB6A8;
+  --vol-2:#8ED6CA;
   --sem-verde:#3FA372;
   --sem-aviso:#BC8420;
   --sem-alto:#C8443F;
@@ -1105,6 +1110,111 @@ input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:tran
 .cfg-toggle{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--muted);cursor:pointer;margin:6px 0 2px}
 .cfg-toggle input{width:18px;height:18px;flex:0 0 18px;accent-color:var(--accent);cursor:pointer}
 
+/* ============ VOLVER (intervención aguda) ============ */
+/* Color propio: no compite con el ámbar del semáforo ni con el naranja de drive.
+   Verde-agua frío = "acá se baja", distinto de todo lo demás de la app.
+   Todo sólido, cero backdrop-filter: es la cicatriz de v4.1/v4.2. */
+.vol-launch{display:flex;align-items:center;gap:13px;width:100%;text-align:left;cursor:pointer;
+  background:#12211F;border:1px solid rgba(93,182,168,.28);border-radius:var(--r-lg);
+  padding:15px 17px;margin-bottom:16px;color:var(--text);font-family:inherit;
+  transition:.3s var(--ease);box-shadow:var(--shadow)}
+.vol-launch:hover{border-color:var(--vol);transform:translateY(-1px)}
+.vol-launch .ic{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:11px;
+  background:linear-gradient(135deg,var(--vol),var(--vol-2))}
+.vol-launch .ic svg{width:20px;height:20px;fill:none;stroke:#0d1a19;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.vol-launch .tx{flex:1;min-width:0}
+.vol-launch .tx b{display:block;font-size:14.5px;font-weight:600;letter-spacing:.2px}
+.vol-launch .tx span{font-size:12px;color:var(--muted)}
+.vol-launch .arr{color:var(--muted-2);font-size:20px}
+
+.vol-screen{position:fixed;inset:0;z-index:65;display:none;flex-direction:column;
+  padding:calc(22px + env(safe-area-inset-top)) 22px calc(26px + env(safe-area-inset-bottom));
+  background:radial-gradient(125% 85% at 50% 22%,#12211F,#080C0C 78%);color:var(--text)}
+.vol-screen.open{display:flex;animation:fadeIn .45s var(--ease)}
+.vol-top{display:flex;align-items:center;gap:10px;flex:0 0 auto;min-height:32px}
+.vol-top .sp{flex:1}
+.vol-x{background:none;border:none;color:rgba(236,233,242,.42);font-size:14px;font-family:inherit;
+  cursor:pointer;padding:8px 4px;min-height:44px;display:flex;align-items:center;gap:7px;transition:.2s}
+.vol-x:hover{color:var(--text)}
+.vol-x svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.vol-body{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  text-align:center;gap:6px;max-width:460px;width:100%;margin:0 auto;overflow-y:auto;padding:8px 0}
+.vol-q{font-size:22px;font-weight:600;line-height:1.35;letter-spacing:-.2px;text-wrap:balance;margin-bottom:6px}
+.vol-sub{font-size:13.5px;color:var(--muted);line-height:1.6;max-width:34ch;text-wrap:pretty}
+.vol-opts{display:flex;flex-direction:column;gap:11px;width:100%;margin-top:22px}
+.vol-opt{background:#182624;border:1px solid rgba(93,182,168,.22);color:var(--text);
+  border-radius:var(--r-md);padding:17px 18px;font-size:15.5px;font-family:inherit;font-weight:500;
+  cursor:pointer;text-align:left;min-height:56px;transition:.22s var(--ease);line-height:1.4}
+.vol-opt:hover,.vol-opt:active{border-color:var(--vol);background:#1D2E2C}
+.vol-opt small{display:block;font-size:12px;color:var(--muted-2);font-weight:400;margin-top:3px}
+.vol-go{background:linear-gradient(135deg,var(--vol),var(--vol-2));color:#0c1817;border:none;
+  border-radius:var(--r-md);padding:16px 26px;font-size:15.5px;font-weight:600;font-family:inherit;
+  cursor:pointer;min-height:54px;width:100%;margin-top:20px;box-shadow:0 12px 30px -16px rgba(93,182,168,.9)}
+.vol-ghost{background:none;border:1px solid var(--border);color:var(--muted);border-radius:var(--r-md);
+  padding:13px 20px;font-size:13.5px;font-family:inherit;cursor:pointer;min-height:46px;
+  width:100%;margin-top:10px;transition:.2s}
+.vol-ghost:hover{border-color:var(--border-2);color:var(--text)}
+.vol-foot{flex:0 0 auto;text-align:center;padding-top:14px}
+.vol-foot button{background:none;border:none;color:rgba(236,233,242,.3);font-size:11.5px;
+  font-family:inherit;cursor:pointer;padding:10px;letter-spacing:.3px}
+.vol-foot button:hover{color:var(--muted)}
+
+/* respiración: el círculo ES el ritmo. Sin números, sin cuenta regresiva. */
+.vol-breath{position:relative;width:min(70vw,270px);height:min(70vw,270px);display:grid;place-items:center;margin:10px 0}
+.vol-breath .orb{position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle,rgba(93,182,168,.34),rgba(93,182,168,.05) 66%,transparent 72%);
+  border:1px solid rgba(93,182,168,.3);transform:scale(.62);
+  transition:transform 1s cubic-bezier(.4,0,.5,1),opacity 1s linear;opacity:.6}
+.vol-breath.in .orb{transform:scale(1);opacity:1;transition-duration:1.6s}
+.vol-breath.hold .orb{transform:scale(1.06);opacity:1;transition-duration:.5s}
+.vol-breath.out .orb{transform:scale(.62);opacity:.55;transition-duration:6s}
+.vol-breath .cue{position:relative;z-index:1;font-size:16px;color:var(--text);letter-spacing:.5px;
+  transition:opacity .5s;min-height:24px}
+.vol-prog{width:100%;max-width:220px;height:2px;background:rgba(255,255,255,.07);border-radius:2px;
+  overflow:hidden;margin-top:20px}
+.vol-prog i{display:block;height:100%;background:var(--vol);width:0%;transition:width 1s linear}
+
+/* defusión: la frase se repite hasta perder sentido */
+.vol-defus{font-size:26px;font-weight:600;line-height:1.3;min-height:110px;display:grid;place-items:center;
+  color:var(--vol-2);letter-spacing:-.3px;padding:0 6px;text-wrap:balance}
+.vol-defus.pulse{animation:volPulse .38s var(--ease)}
+@keyframes volPulse{0%{opacity:.35;transform:scale(.97)}100%{opacity:1;transform:none}}
+
+.vol-input{width:100%;background:#182624;border:1px solid rgba(93,182,168,.24);color:var(--text);
+  border-radius:var(--r-md);padding:15px 16px;font-size:16px;font-family:inherit;line-height:1.5;
+  margin-top:18px;resize:none}
+.vol-input:focus{outline:none;border-color:var(--vol)}
+.vol-count{font-size:11px;color:var(--muted-2);text-align:right;width:100%;margin-top:6px;font-variant-numeric:tabular-nums}
+
+/* el plan si-entonces, y la frase de Axel */
+.vol-plan{background:#182624;border:1px solid rgba(93,182,168,.22);border-radius:var(--r-md);
+  padding:15px 16px;text-align:left;width:100%;cursor:pointer;font-family:inherit;color:var(--text);
+  transition:.22s;min-height:56px}
+.vol-plan:hover{border-color:var(--vol)}
+.vol-plan .si{font-size:12px;color:var(--muted-2);letter-spacing:.4px;text-transform:uppercase;margin-bottom:5px}
+.vol-plan .en{font-size:15px;line-height:1.45;font-weight:500}
+.vol-frase{background:var(--tile);border-left:2px solid var(--camino);border-radius:var(--r-sm);
+  padding:14px 16px;text-align:left;width:100%;margin-top:18px}
+.vol-frase .h{font-size:11px;letter-spacing:.9px;text-transform:uppercase;color:var(--muted-2);margin-bottom:7px}
+.vol-frase blockquote{font-size:14.5px;line-height:1.6;font-style:italic;text-wrap:pretty}
+
+/* escala de entrada/salida: 10 barras, táctil, sin decimales ni promesas */
+.vol-scale{display:flex;gap:5px;width:100%;max-width:330px;margin:22px auto 0;touch-action:pan-y}
+.vol-scale button{flex:1;height:52px;border-radius:8px;border:1px solid rgba(93,182,168,.2);
+  background:#182624;cursor:pointer;padding:0;transition:.15s;position:relative}
+.vol-scale button.on{background:var(--vol);border-color:var(--vol)}
+.vol-scale button:active{transform:scaleY(1.06)}
+.vol-scale-lbl{display:flex;justify-content:space-between;width:100%;max-width:330px;margin:8px auto 0;
+  font-size:11.5px;color:var(--muted-2)}
+
+.vol-nota{font-size:12.5px;color:var(--muted-2);line-height:1.6;margin-top:20px;max-width:34ch;text-wrap:pretty}
+.vol-regla{background:var(--tile);border:1px solid var(--border);border-radius:var(--r-sm);
+  padding:13px 15px;margin-top:22px;font-size:13.5px;line-height:1.55;color:var(--muted);text-align:left;width:100%}
+.vol-regla b{color:var(--text);font-weight:600}
+.vol-crisis{font-size:12.5px;line-height:1.75;color:var(--muted);text-align:left}
+.vol-crisis a{color:var(--vol-2);text-decoration:none}
+.vol-crisis b{color:var(--text)}
+
 /* ============ splash (frase al abrir) ============ */
 .splash{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:34px;cursor:pointer;
   background:radial-gradient(120% 80% at 50% 35%,#161227,#09080e 82%);opacity:0;transition:opacity .5s var(--ease)}
@@ -1548,7 +1658,7 @@ var LEMA_SUGGESTIONS = [
   "Volvé a lo simple.",
   "Estás acá. Con eso empieza.",
 ];
-var APP_VERSION = "5.1";
+var APP_VERSION = "5.2";
 
 /* ======================================================================
    STORE — LocalStorage
@@ -1573,6 +1683,13 @@ function load(){
      Los Tramos son las cosas concretas que sí avanzan con pasos. */
   if(!st.camino || typeof st.camino!=="object") st.camino = null;
   if(!Array.isArray(st.tramos)) st.tramos = [];
+  /* Volver: namespace propio, fuera del schema. No es un hábito que se tilda. */
+  if(!st.rescate || typeof st.rescate!=="object") st.rescate = {};
+  if(!Array.isArray(st.rescate.planes))    st.rescate.planes = [];
+  if(!Array.isArray(st.rescate.episodios)) st.rescate.episodios = [];
+  if(!Array.isArray(st.rescate.agenda))    st.rescate.agenda = [];
+  if(typeof st.rescate.sinApp!=="number")  st.rescate.sinApp = 0;
+  if(!Array.isArray(st.rescate.acciones))  st.rescate.acciones = [];
   if(!st.schema || !Array.isArray(st.schema) || !st.schema.length) st.schema = cloneDefaultSchema();
   else normalizeSchema(st.schema);
   migrateSchema(st, isExisting);
@@ -2200,6 +2317,28 @@ function renderHoy(){
       '<p class="phrase" id="phrase"></p>'+
       '<p class="score-why" id="scoreWhy"></p>'+
     '</div></div>';
+  /* Volver: entra arriba de todo y no anuncia nada. Si hay un episodio de hace
+     más de una hora sin cerrar, la tarjeta se convierte en esa pregunta. */
+  if(activeDate===TODAY){
+    var pend=volPend();
+    if(pend){
+      var hh=new Date(pend.ts);
+      html+='<div class="card" style="border-color:rgba(93,182,168,.25)">'+
+        '<p class="note" style="margin:0 0 12px">Usaste Volver a las '+
+        String(hh.getHours()).padStart(2,"0")+':'+String(hh.getMinutes()).padStart(2,"0")+
+        '. ¿Volviste a lo que estabas haciendo?</p>'+
+        '<div class="btn-row"><button class="btn js-vol-p" data-v="si">Sí</button>'+
+        '<button class="btn js-vol-p" data-v="no">No</button>'+
+        '<button class="btn js-vol-p" data-v="ns">No sé</button></div></div>';
+    }else{
+      var rr=(state.rescate&&state.rescate.sinApp)||0;
+      html+='<button class="vol-launch" id="volLaunch">'+
+        '<span class="ic">'+volIcon()+'</span>'+
+        '<span class="tx"><b>Volver</b><span>'+
+        (rr?esc(rr+" "+(rr===1?"vez":"veces")+" que lo resolviste sin esto"):"Cuando la cabeza se te fue a otro lado")+
+        '</span></span><span class="arr">›</span></button>';
+    }
+  }
   html+=pasoDeLaManana(d);
   if(activeDate===TODAY){
     var hechos=d.focusMin||0;
@@ -2420,6 +2559,9 @@ function bindHoy(){
   v.addEventListener("click", function(e){
     if(e.target.closest(".js-scale,.js-scale-undo")) return;   // ya lo resolvió el pointerdown
     if(e.target.closest("#focusLaunch")){ openFocusSetup(); return; }
+    if(e.target.closest("#volLaunch")){ volAbrir(); return; }
+    var vp=e.target.closest(".js-vol-p");
+    if(vp){ var p=volPend(); if(p) volResponderPend(p, vp.getAttribute("data-v")); return; }
     if(onGuiaOk(e)) return;
     if(onPasoManana(e)) return;
     if(onSectionToggle(e)) return;
@@ -4583,7 +4725,9 @@ function focusTick(){
   var fg=document.getElementById("focusFg");
   if(fg){ var C=2*Math.PI*46; fg.style.strokeDasharray=C; fg.style.strokeDashoffset=C*(1-rem/focus.totalSec); }
 }
-function beginExitRitual(){ showExitPin(1); }
+/* Sin PIN configurado no hay ritual: pedir cuatro dígitos que nunca creaste te
+   deja encerrado. Pasa cuando Volver arranca el foco directo desde una crisis. */
+function beginExitRitual(){ if(!state.config.focusPin){ endFocus(); return; } showExitPin(1); }
 function showExitPin(stage){
   var f=focusEl();
   var title=stage===1?"¿Salir de modo focus?":"Antes de irte";
@@ -4647,6 +4791,611 @@ function logFocus(mins){
   if(!mins) return;
   var d=day(TODAY); d.focusMin=(d.focusMin||0)+mins; save();
   if(current==="hoy") refreshRingSafe();
+}
+
+/* ======================================================================
+   VOLVER — intervención aguda
+
+   Diseño completo y evidencia: company-os/01-producto/productos/
+   dashboard-estabilidad/volver-diseno.md
+
+   Las cinco reglas que no se tocan sin releer ese documento:
+   1. No hay análisis del pensamiento. Analizar en activación alta ES rumiación
+      (Watkins & Teasdale 2001; Nolen-Hoeksema & Morrow 1993). RFCBT, el único
+      tratamiento hecho contra la rumiación, saca la reestructuración a propósito.
+   2. La palabra "por qué" está prohibida en todo el copy de acá abajo.
+   3. Ninguna instrucción negativa ("no pienses en", "dejá de"): la supresión rebota.
+   4. Salir cuesta un toque, desde cualquier pantalla, sin confirmación. Focus
+      tiene fricción de salida a propósito; esto no puede tenerla.
+   5. Cero racha, cero logro, cero felicitación. La app no sabe si estás mejor.
+   ====================================================================== */
+var VOL_MAXCHARS = 60;                 /* un campo largo es una invitación a rumiar */
+var VOL_RESP_MS  = 60000;              /* 60 s sugeridos; se puede seguir o cortar */
+var VOL_DEFUS_MS = 25000;              /* la credibilidad toca piso a los 20-30 s */
+var vol = { open:false, paso:"", ep:null, t:null, t2:null, atras:0, rama:"", frase:"", palabra:"" };
+
+function volEl(){
+  var v=document.getElementById("volScreen");
+  if(!v){ v=el('<div class="vol-screen" id="volScreen"></div>'); document.body.appendChild(v); }
+  return v;
+}
+function volR(){ if(!state.rescate) state.rescate={planes:[],episodios:[],agenda:[],acciones:[],sinApp:0}; return state.rescate; }
+function volHoy(){
+  var r=volR(), n=0, hoy=TODAY;
+  r.episodios.forEach(function(e){ if(String(e.ts||"").slice(0,10)===hoy) n++; });
+  return n;
+}
+function volUsosRama(rama){
+  var n=0; volR().episodios.forEach(function(e){ if(e.rama===rama && !e.corto) n++; }); return n;
+}
+function volPend(){
+  /* episodio de hoy, de hace más de 60 min, al que todavía no le preguntamos cómo terminó */
+  var r=volR(), lim=Date.now()-60*60*1000, out=null;
+  r.episodios.forEach(function(e){
+    if(e.volvio==null && !e.corto && e.ts && new Date(e.ts).getTime()<lim && String(e.ts).slice(0,10)===TODAY) out=e;
+  });
+  return out;
+}
+function volIcon(){
+  return '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.5h-4.5"/></svg>';
+}
+function volNombre(){ return (state.config.nombre||"").trim().split(/\s+/)[0] || ""; }
+
+/* ---------- ciclo de vida ---------- */
+function volAbrir(){
+  vol.open=true; vol.atras=0; vol.rama=""; vol.frase=""; vol.palabra="";
+  vol.ep={ id:uid(), ts:new Date().toISOString(), cap:"", rama:null, ent:null, sal:null,
+           pasos:[], accion:"", planId:null, volvio:null, corto:false, malestar:false };
+  volR().episodios.push(vol.ep);           /* se escribe al ENTRAR: si te vas, eso también es dato */
+  save();
+  volEl().classList.add("open");
+  reqWake();
+  volIr("entrada");
+}
+function volCerrar(corto){
+  if(vol.t){ clearInterval(vol.t); vol.t=null; }
+  if(vol.t2){ clearTimeout(vol.t2); vol.t2=null; }
+  if(vol.ep && corto){ vol.ep.corto=true; }
+  save(); relWake();
+  vol.open=false;
+  var v=volEl(); v.classList.remove("open"); v.innerHTML="";
+  if(current==="hoy") renderHoy();
+}
+function volPaso(p){ if(vol.ep && vol.ep.pasos.indexOf(p)<0) vol.ep.pasos.push(p); }
+
+/* ---------- shell: cabecera con salida siempre disponible ---------- */
+function volShell(cuerpo, opts){
+  opts=opts||{};
+  var v=volEl();
+  v.innerHTML='<div class="vol-top">'+
+      (opts.atras?'<button class="vol-x" id="volAtras"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>atrás</button>':'')+
+      '<span class="sp"></span>'+
+      '<button class="vol-x" id="volSalir">salir<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'+
+    '</div>'+
+    '<div class="vol-body" id="volBody">'+cuerpo+'</div>'+
+    '<div class="vol-foot">'+(opts.foot||'')+'</div>';
+  v.querySelector("#volSalir").onclick=function(){ volCerrar(true); };
+  var a=v.querySelector("#volAtras");
+  if(a) a.onclick=function(){
+    vol.atras++;
+    /* retroceder en bucle es rumiación con botones */
+    if(vol.atras>=2) volIr("salida"); else volIr(opts.atras);
+  };
+  return v;
+}
+
+/* ---------- máquina de estados ---------- */
+function volIr(paso){
+  vol.paso=paso;
+  if(paso==="entrada")      volEntrada();
+  else if(paso==="respirar")volRespirar();
+  else if(paso==="bifur")   volBifurcacion();
+  else if(paso==="pensar")  volRamaPensar();
+  else if(paso==="arrancar")volRamaArrancar();
+  else if(paso==="escapar") volRamaEscapar();
+  else if(paso==="nose")    volRamaNose();
+  else if(paso==="cierre")  volCierre();
+  else if(paso==="salida")  volSalida();
+  else if(paso==="planes")  volPlanes();
+  else if(paso==="crisis")  volCrisis();
+}
+
+/* ---------- 1. entrada: una pregunta, de capacidad, no de emoción ---------- */
+function volEntrada(){
+  var veces=volHoy(), r=volR();
+  /* la cuarta apertura del día no bloquea: cambia de guion */
+  if(veces>=4){
+    var c='<div class="vol-q">Es la cuarta vez hoy.</div>'+
+      '<p class="vol-sub">Eso no está mal. Pero cuatro veces en un día es información: '+
+      'lo que sea que está pasando no se está resolviendo en tres minutos.</p>'+
+      '<div class="vol-opts">'+
+        '<button class="vol-opt" data-go="seguir">Igual quiero hacer el ejercicio<small>Está disponible, no te lo voy a negar</small></button>'+
+        '<button class="vol-opt" data-go="general">Prefiero mirar qué está pasando en general<small>Sin ejercicio. Solo mirar el día</small></button>'+
+      '</div>';
+    volShell(c);
+    volEl().querySelectorAll("[data-go]").forEach(function(b){
+      b.onclick=function(){
+        if(b.getAttribute("data-go")==="general"){ volCerrar(false); switchTab("hoy"); }
+        else volEntradaNormal();
+      };
+    });
+    return;
+  }
+  volEntradaNormal();
+}
+function volEntradaNormal(){
+  var c='<div class="vol-q">¿Cómo estás llegando?</div>'+
+    '<p class="vol-sub">No hace falta que sepas qué sentís. Solo cuánto podés pensar ahora.</p>'+
+    '<div class="vol-opts">'+
+      '<button class="vol-opt" data-cap="alta">Puedo pensar<small>Estoy incómodo, pero sigo acá</small></button>'+
+      '<button class="vol-opt" data-cap="media">Me cuesta pensar<small>Doy vueltas, no puedo agarrar nada</small></button>'+
+      '<button class="vol-opt" data-cap="baja">No puedo con esto<small>Es demasiado, ahora</small></button>'+
+    '</div>';
+  var foot='<button id="volSinApp">esta vez lo resolví solo</button>'+
+           '<button id="volCrisisBtn">si esto es más grande que un mal momento</button>';
+  var v=volShell(c,{foot:foot});
+  v.querySelectorAll("[data-cap]").forEach(function(b){
+    b.onclick=function(){
+      var cap=b.getAttribute("data-cap");
+      vol.ep.cap=cap; save();
+      volIntensidad(cap);
+    };
+  });
+  v.querySelector("#volSinApp").onclick=function(){
+    var r=volR(); r.sinApp=(r.sinApp||0)+1;
+    /* este episodio no cuenta como uso: lo resolviste vos */
+    r.episodios=r.episodios.filter(function(e){ return e.id!==vol.ep.id; });
+    save();
+    var c2='<div class="vol-q">Anotado.</div>'+
+      '<p class="vol-sub">Vas '+r.sinApp+' '+(r.sinApp===1?"vez":"veces")+' resolviéndolo sin esto.<br>'+
+      'Es el único número que esta pantalla lleva.</p>'+
+      '<button class="vol-go" id="volListo">Listo</button>';
+    volShell(c2);
+    volEl().querySelector("#volListo").onclick=function(){ volCerrar(false); };
+  };
+  v.querySelector("#volCrisisBtn").onclick=function(){ volIr("crisis"); };
+}
+
+/* intensidad de entrada: un toque, 10 barras, sin pedir que nombres nada */
+function volIntensidad(cap){
+  var c='<div class="vol-q">¿Cuánto pesa ahora?</div>'+
+    '<p class="vol-sub">Un número, sin pensarlo mucho. Sirve después, no ahora.</p>'+
+    volScaleHTML()+
+    '<button class="vol-ghost" id="volSkipInt">seguir sin marcar</button>';
+  var v=volShell(c);
+  volBindScale(v,function(n){
+    vol.ep.ent=n; save();
+    setTimeout(function(){ volRuta(cap); },260);
+  });
+  v.querySelector("#volSkipInt").onclick=function(){ volRuta(cap); };
+}
+function volMalestarPrevio(){
+  var mal=false; volR().episodios.forEach(function(e){ if(e.malestar) mal=true; }); return mal;
+}
+function volRuta(cap){
+  /* si alguna vez dijiste que respirar te hacía mal, no se ofrece primero nunca
+     más. La pantalla lo promete; acá se cumple. */
+  if(cap==="alta" || volMalestarPrevio()) volIr("bifur");
+  else volIr("respirar");              /* primero el cuerpo: la cabeza está degradada */
+}
+function volScaleHTML(){
+  var b="";
+  for(var i=1;i<=10;i++) b+='<button data-n="'+i+'" aria-label="'+i+' de 10"></button>';
+  return '<div class="vol-scale" id="volScale">'+b+'</div>'+
+    '<div class="vol-scale-lbl"><span>casi nada</span><span>no puedo con esto</span></div>';
+}
+function volBindScale(v,cb){
+  var wrap=v.querySelector("#volScale"); if(!wrap) return;
+  wrap.onclick=function(e){
+    var b=e.target.closest("[data-n]"); if(!b) return;
+    var n=parseInt(b.getAttribute("data-n"),10);
+    wrap.querySelectorAll("button").forEach(function(x,i){ x.classList.toggle("on", i<n); });
+    if(navigator.vibrate){ try{ navigator.vibrate(8); }catch(err){} }
+    cb(n);
+  };
+}
+
+/* ---------- 2. el cuerpo: exhalación prolongada ---------- */
+/* Balban 2023 (RCT n=100): cyclic sighing mejoró el ánimo más que meditación.
+   Dos inhalaciones cortas por nariz, una exhalación larga por boca. */
+var VOL_FASES=[
+  { cue:"Inhalá por la nariz", cls:"in",   ms:1600 },
+  { cue:"Otra vez, cortito",   cls:"hold", ms:700  },
+  { cue:"Soltá largo",         cls:"out",  ms:6200 },
+  { cue:"",                    cls:"",     ms:500  }
+];
+function volRespirar(){
+  volPaso("resp");
+  var c='<div class="vol-q" style="font-size:19px;margin-bottom:2px">Antes de cualquier cosa, el cuerpo.</div>'+
+    '<div class="vol-breath" id="volBreath"><div class="orb"></div><div class="cue" id="volCue"></div></div>'+
+    '<p class="vol-sub">Seguí el círculo. Si te distraés no pasa nada, volvés y ya.</p>'+
+    '<div class="vol-prog"><i id="volProg"></i></div>'+
+    '<button class="vol-ghost" id="volSeguir" style="margin-top:24px">seguir</button>';
+  var foot='<button id="volMal">esto no me está haciendo bien</button>';
+  var v=volShell(c,{foot:foot});
+  var i=0, t0=Date.now(), br=v.querySelector("#volBreath"), cue=v.querySelector("#volCue"), pr=v.querySelector("#volProg");
+  function fase(){
+    if(!vol.open || vol.paso!=="respirar") return;
+    var f=VOL_FASES[i%VOL_FASES.length];
+    br.className="vol-breath"+(f.cls?" "+f.cls:"");
+    cue.textContent=f.cue;
+    i++;
+    vol.t2=setTimeout(fase, f.ms);
+  }
+  /* el progreso va por su cuenta: atado a las fases se congelaba 6 segundos
+     durante la exhalación, que es justo la fase más larga y más incómoda */
+  if(vol.t) clearInterval(vol.t);
+  vol.t=setInterval(function(){
+    if(!vol.open || vol.paso!=="respirar"){ clearInterval(vol.t); vol.t=null; return; }
+    pr.style.width=Math.min(100,(Date.now()-t0)/VOL_RESP_MS*100)+"%";
+  },200);
+  fase();
+  v.querySelector("#volSeguir").onclick=function(){
+    if(vol.t2) clearTimeout(vol.t2);
+    if(vol.ep.cap==="baja") volIr("cierre");   /* sin bifurcación: cero cognición */
+    else volIr("bifur");
+  };
+  v.querySelector("#volMal").onclick=function(){
+    if(vol.t2) clearTimeout(vol.t2);
+    vol.ep.malestar=true; save();
+    var c2='<div class="vol-q">Ok. Paramos con eso.</div>'+
+      '<p class="vol-sub">Pasa, y no significa nada malo sobre vos: a bastante gente respirar '+
+      'con atención la pone peor. Queda anotado y no te lo voy a ofrecer primero de nuevo.</p>'+
+      '<div class="vol-opts">'+
+        '<button class="vol-opt" data-go="bifur">Probemos otra cosa<small>Sin respiración</small></button>'+
+        '<button class="vol-opt" data-go="fin">Prefiero cortar acá<small>Salís y listo</small></button>'+
+      '</div>';
+    volShell(c2);
+    volEl().querySelectorAll("[data-go]").forEach(function(b){
+      b.onclick=function(){ b.getAttribute("data-go")==="fin" ? volCerrar(false) : volIr("bifur"); };
+    });
+  };
+}
+
+/* ---------- 3. bifurcación: verbos, no emociones ---------- */
+function volBifurcacion(){
+  var c='<div class="vol-q">¿Qué está pasando?</div>'+
+    '<p class="vol-sub">La forma, no el contenido. Elegí la que más se parece.</p>'+
+    '<div class="vol-opts">'+
+      '<button class="vol-opt" data-r="pensar">No puedo parar de pensar</button>'+
+      '<button class="vol-opt" data-r="arrancar">No puedo arrancar</button>'+
+      '<button class="vol-opt" data-r="escapar">Me quiero escapar de esto</button>'+
+      '<button class="vol-opt" data-r="nose">No sé qué me pasa</button>'+
+    '</div>';
+  var v=volShell(c,{atras:"entrada"});
+  v.querySelectorAll("[data-r]").forEach(function(b){
+    b.onclick=function(){
+      var r=b.getAttribute("data-r");
+      vol.rama=r; vol.ep.rama=r; save();
+      /* desvanecimiento: si ya lo hiciste tres veces, se ofrece sin guía */
+      if(volUsosRama(r)>=3) volFading(r); else volIr(r);
+    };
+  });
+}
+function volFading(rama){
+  var reglas={ pensar:"escribir el pensamiento en una línea, repetirlo hasta que pierda peso, y agendarlo para después",
+               arrancar:"decidir la cosa más chica que cuenta como empezar, y dónde y cuándo",
+               escapar:"buscar tu regla, y hacer la acción que no se puede hacer con el teléfono en la mano",
+               nose:"una palabra, y volver al cuerpo" };
+  var c='<div class="vol-q">Ya lo hiciste tres veces.</div>'+
+    '<p class="vol-sub">Esta vez era: '+esc(reglas[rama]||"")+'.</p>'+
+    '<div class="vol-opts">'+
+      '<button class="vol-opt" data-f="solo">Lo hago de memoria<small>Sin la pantalla. Cerramos acá</small></button>'+
+      '<button class="vol-opt" data-f="guia">Prefiero la guía<small>Está bien pedirla</small></button>'+
+    '</div>';
+  var v=volShell(c,{atras:"bifur"});
+  v.querySelectorAll("[data-f]").forEach(function(b){
+    b.onclick=function(){
+      if(b.getAttribute("data-f")==="guia"){ volIr(rama); return; }
+      var r=volR(); r.sinApp=(r.sinApp||0)+1; volPaso("fading"); save();
+      volIr("cierre");
+    };
+  });
+}
+
+/* ---------- rama A: rumiación ---------- */
+function volRamaPensar(){
+  volPaso("defus");
+  var c='<div class="vol-q">Escribilo en una línea.</div>'+
+    '<p class="vol-sub">Corto a propósito. Lo que entra en una línea se puede mirar; lo que entra en una página se rumia.</p>'+
+    '<textarea class="vol-input" id="volFrase" rows="2" maxlength="'+VOL_MAXCHARS+'" '+
+      'placeholder="lo que se repite"></textarea>'+
+    '<div class="vol-count" id="volCount">'+VOL_MAXCHARS+'</div>'+
+    '<button class="vol-go" id="volFraseOk">Seguir</button>'+
+    '<button class="vol-ghost" id="volFraseSkip">no quiero escribirlo</button>';
+  var v=volShell(c,{atras:"bifur"});
+  var ta=v.querySelector("#volFrase"), ct=v.querySelector("#volCount");
+  ta.oninput=function(){ ct.textContent=(VOL_MAXCHARS-ta.value.length); };
+  setTimeout(function(){ try{ ta.focus(); }catch(e){} },250);
+  v.querySelector("#volFraseOk").onclick=function(){
+    vol.frase=(ta.value||"").trim().slice(0,VOL_MAXCHARS);
+    if(!vol.frase){ volDefusFin(); return; }
+    volDefusion();
+  };
+  v.querySelector("#volFraseSkip").onclick=function(){ volDefusFin(); };
+}
+/* defusión por repetición: la frase se repite cada vez más rápido hasta que
+   deja de significar. El malestar toca piso a los 3-10 s, la credibilidad a los 20-30. */
+function volDefusion(){
+  var c='<div class="vol-defus" id="volD">'+esc(vol.frase)+'</div>'+
+    '<p class="vol-sub">Leelo cada vez que aparezca. Nada más que eso.</p>'+
+    '<div class="vol-prog"><i id="volProg"></i></div>'+
+    '<button class="vol-ghost" id="volDStop" style="margin-top:24px">suficiente</button>';
+  var v=volShell(c);
+  var dEl=v.querySelector("#volD"), pr=v.querySelector("#volProg"), t0=Date.now();
+  function tick(){
+    if(!vol.open || vol.paso!=="pensar") return;
+    var el2=Date.now()-t0;
+    pr.style.width=Math.min(100, el2/VOL_DEFUS_MS*100)+"%";
+    dEl.classList.remove("pulse"); void dEl.offsetWidth; dEl.classList.add("pulse");
+    if(el2>=VOL_DEFUS_MS){ volDefusFin(); return; }
+    var ms=Math.max(200, 850-(el2/VOL_DEFUS_MS)*640);   /* de 850 ms a 210 ms */
+    vol.t2=setTimeout(tick, ms);
+  }
+  tick();
+  v.querySelector("#volDStop").onclick=function(){ if(vol.t2) clearTimeout(vol.t2); volDefusFin(); };
+}
+/* la pregunta es de FUNCIÓN, nunca de veracidad. RFCBT no discute si el
+   pensamiento es cierto: mira para qué sirve. */
+function volDefusFin(){
+  if(vol.t2) clearTimeout(vol.t2);
+  var c='<div class="vol-q">Eso que estás pensando, ¿te está acercando a algo?</div>'+
+    '<p class="vol-sub">No si es cierto. Si sirve.</p>'+
+    '<div class="vol-opts">'+
+      '<button class="vol-opt" data-u="si">Sí, hay algo para hacer<small>Entonces vamos a eso</small></button>'+
+      '<button class="vol-opt" data-u="no">No, me está hundiendo<small>Entonces lo dejamos para después</small></button>'+
+    '</div>';
+  var v=volShell(c);
+  v.querySelectorAll("[data-u]").forEach(function(b){
+    b.onclick=function(){
+      if(b.getAttribute("data-u")==="si"){ vol.rama="arrancar"; volIr("arrancar"); }
+      else volPostergar();
+    };
+  });
+}
+/* postergación con racional metacognitivo. No es "no lo pienses" (eso rebota):
+   es "esto no se resuelve ahora, y lo vas a poder pensar después". */
+function volPostergar(){
+  volPaso("postergar");
+  var h=new Date(); h.setHours(h.getHours()+ (h.getHours()>=22||h.getHours()<7 ? 10 : 4));
+  var hh=String(h.getHours()).padStart(2,"0")+":00";
+  var c='<div class="vol-q">Entonces no lo resolvemos ahora.</div>'+
+    '<p class="vol-sub">No porque no importe. Porque a esta hora, y en este estado, '+
+    'la cabeza no resuelve: repite. Queda guardado y te espera.</p>'+
+    (vol.frase?'<div class="vol-frase" style="border-left-color:var(--vol)"><div class="h">Lo guardado</div>'+
+      '<blockquote>'+esc(vol.frase)+'</blockquote></div>':'')+
+    '<div class="vol-opts">'+
+      '<button class="vol-opt" data-h="'+hh+'">Lo miro hoy a las '+hh+'</button>'+
+      '<button class="vol-opt" data-h="manana">Lo miro mañana</button>'+
+      '<button class="vol-opt" data-h="no">No hace falta guardarlo</button>'+
+    '</div>';
+  var v=volShell(c);
+  v.querySelectorAll("[data-h]").forEach(function(b){
+    b.onclick=function(){
+      var val=b.getAttribute("data-h");
+      if(val!=="no" && vol.frase){
+        volR().agenda.push({ id:uid(), txt:vol.frase, hora:val, ts:new Date().toISOString() });
+        save();
+      }
+      volIr("cierre");
+    };
+  });
+}
+
+/* ---------- rama B: bloqueo ---------- */
+/* modo concreto: qué / dónde / cuándo. La palabra "por qué" no aparece. */
+function volRamaArrancar(){
+  volPaso("concreto");
+  var c='<div class="vol-q">¿Cuál es la parte más chica que ya cuenta como empezar?</div>'+
+    '<p class="vol-sub">Tan chica que sea ridículo no hacerla. Abrir el archivo. Escribir el asunto del mail.</p>'+
+    '<textarea class="vol-input" id="volAcc" rows="2" maxlength="'+VOL_MAXCHARS+'" placeholder="abrir el…"></textarea>'+
+    '<button class="vol-go" id="volAccOk">Y lo hago ahora</button>'+
+    '<button class="vol-ghost" id="volAcc5">Arrancar con 5 minutos de foco</button>';
+  var v=volShell(c,{atras:"bifur"});
+  var ta=v.querySelector("#volAcc");
+  setTimeout(function(){ try{ ta.focus(); }catch(e){} },250);
+  v.querySelector("#volAccOk").onclick=function(){
+    vol.ep.accion=(ta.value||"").trim(); save(); volIr("cierre");
+  };
+  v.querySelector("#volAcc5").onclick=function(){
+    var lbl=(ta.value||"").trim();
+    vol.ep.accion=lbl||"cinco minutos"; vol.ep.sal=vol.ep.sal; save();
+    volCerrar(false);
+    startFocus(5*60, lbl);            /* la app no te explica que arranques: te deja arrancado */
+  };
+}
+
+/* ---------- rama C: impulso ---------- */
+/* El plan si-entonces es lo mejor documentado de toda la investigación
+   (d=0,65 sobre 94 tests), PERO se formula en frío y se ejecuta en caliente.
+   Acá no se pide escribir: se muestra lo que ya escribiste. */
+function volRamaEscapar(){
+  volPaso("plan");
+  var r=volR(), pl=r.planes||[];
+  var c='<div class="vol-q">Esto ya lo pensaste antes.</div>';
+  if(pl.length){
+    c+='<p class="vol-sub">Elegí el que corresponde. Un toque, sin pensarlo.</p><div class="vol-opts">';
+    pl.forEach(function(p){
+      c+='<button class="vol-plan" data-p="'+esc(p.id)+'">'+
+         '<div class="si">Si '+esc(p.si)+'</div><div class="en">'+esc(p.entonces)+'</div></button>';
+    });
+    c+='</div>';
+  }else{
+    c='<div class="vol-q">La ola.</div>'+
+      '<p class="vol-sub">Sube y baja. Casi siempre baja antes de lo que parece — '+
+      'aunque nadie te puede decir cuánto va a tardar, y quien te promete veinte minutos te está mintiendo.<br><br>'+
+      'No hace falta que la pelees. Alcanza con no moverte hacia lo que la alimenta.</p>'+
+      '<div class="vol-opts">'+
+        '<button class="vol-opt" data-p="_ola">Me quedo con la ola un minuto<small>Respiración, sin hacer nada más</small></button>'+
+        '<button class="vol-opt" data-p="_accion">Prefiero moverme<small>Una acción física, ahora</small></button>'+
+      '</div>';
+  }
+  /* la única voz con autoridad es la tuya: si escribiste tu frase en el Camino, va acá */
+  var cam=(state.camino&&state.camino.frase)?state.camino.frase:"";
+  if(cam) c+='<div class="vol-frase"><div class="h">Lo escribiste vos el '+esc(longDate(state.camino.creado))+'</div>'+
+    '<blockquote>'+esc(cam)+'</blockquote></div>';
+  var foot='<button id="volPlanesBtn">'+(pl.length?'editar mis reglas':'escribir mis reglas (mejor en frío)')+'</button>';
+  var v=volShell(c,{atras:"bifur",foot:foot});
+  v.querySelectorAll("[data-p]").forEach(function(b){
+    b.onclick=function(){
+      var id=b.getAttribute("data-p");
+      if(id==="_ola"){ vol.rama="escapar"; volIr("respirar"); return; }
+      if(id==="_accion"){ volIr("cierre"); return; }
+      var p=(volR().planes||[]).filter(function(x){ return x.id===id; })[0];
+      if(p){ p.usos=(p.usos||0)+1; vol.ep.planId=id; vol.ep.accion=p.entonces; save(); }
+      volIr("cierre");
+    };
+  });
+  v.querySelector("#volPlanesBtn").onclick=function(){ volIr("planes"); };
+}
+
+/* ---------- rama D: saturación ---------- */
+function volRamaNose(){
+  volPaso("label");
+  var c='<div class="vol-q">Una palabra.</div>'+
+    '<p class="vol-sub">La primera que aparezca. No tiene que ser la correcta, y no vamos a hacer nada con ella.</p>'+
+    '<textarea class="vol-input" id="volPal" rows="1" maxlength="24" placeholder="…"></textarea>'+
+    '<button class="vol-go" id="volPalOk">Ya está</button>'+
+    '<button class="vol-ghost" id="volPalSkip">no me sale ninguna</button>';
+  var v=volShell(c,{atras:"bifur"});
+  var ta=v.querySelector("#volPal");
+  setTimeout(function(){ try{ ta.focus(); }catch(e){} },250);
+  function seguir(){ vol.palabra=(ta.value||"").trim(); volSentidos(); }
+  v.querySelector("#volPalOk").onclick=seguir;
+  v.querySelector("#volPalSkip").onclick=function(){ volSentidos(); };
+}
+/* 5-4-3-2-1. No tiene meta-análisis: es barato y de bajo riesgo, y así se dice. */
+var VOL_SENT=[
+  { n:5, q:"Cinco cosas que ves", h:"nombralas en voz baja" },
+  { n:4, q:"Cuatro que podés tocar", h:"tocá al menos una" },
+  { n:3, q:"Tres que escuchás", h:"incluí la más lejana" },
+  { n:2, q:"Dos que olés", h:"o dos que podrías oler desde acá" },
+  { n:1, q:"Una que sentís en el cuerpo", h:"la que más se note" }
+];
+function volSentidos(i){
+  i=i||0;
+  if(i>=VOL_SENT.length){ volIr("cierre"); return; }
+  volPaso("54321");
+  var s=VOL_SENT[i];
+  var c='<div class="vol-q" style="font-size:34px;color:var(--vol-2);margin-bottom:14px">'+s.n+'</div>'+
+    '<div class="vol-q" style="font-size:20px">'+s.q+'</div>'+
+    '<p class="vol-sub">'+s.h+'</p>'+
+    '<button class="vol-go" id="volSentOk">Listo</button>';
+  var v=volShell(c);
+  v.querySelector("#volSentOk").onclick=function(){ volSentidos(i+1); };
+}
+
+/* ---------- 5. cierre: hacia afuera, no hacia la pantalla ---------- */
+function volCierre(){
+  var prev=(volR().acciones||[]).slice(-3).reverse();
+  var c='<div class="vol-q">¿Qué hacés en los próximos diez minutos?</div>'+
+    '<p class="vol-sub">Algo del mundo, no de la cabeza. Chico. Que se vea desde afuera.</p>';
+  if(vol.ep.accion){
+    c+='<div class="vol-plan" style="cursor:default;margin-top:18px"><div class="si">Ya lo dijiste</div>'+
+       '<div class="en">'+esc(vol.ep.accion)+'</div></div>';
+  }
+  c+='<textarea class="vol-input" id="volFin" rows="2" maxlength="'+VOL_MAXCHARS+'" placeholder="'+
+     (vol.ep.accion?esc(vol.ep.accion):"lavar los platos")+'"></textarea>';
+  if(prev.length){
+    c+='<div class="vol-opts" style="margin-top:12px">';
+    prev.forEach(function(a){ c+='<button class="vol-opt" data-a="'+esc(a)+'" style="padding:12px 15px;min-height:46px;font-size:14px">'+esc(a)+'</button>'; });
+    c+='</div>';
+  }
+  c+='<button class="vol-go" id="volFinOk">Salgo a hacer eso</button>';
+  var v=volShell(c);
+  v.querySelectorAll("[data-a]").forEach(function(b){
+    b.onclick=function(){ v.querySelector("#volFin").value=b.getAttribute("data-a"); };
+  });
+  v.querySelector("#volFinOk").onclick=function(){
+    var a=(v.querySelector("#volFin").value||"").trim() || vol.ep.accion || "";
+    vol.ep.accion=a;
+    if(a){ var r=volR(); if((r.acciones||[]).indexOf(a)<0){ r.acciones.push(a); if(r.acciones.length>12) r.acciones.shift(); } }
+    save();
+    volIr("salida");
+  };
+}
+/* la salida. Sin felicitación: la app no sabe si estás mejor. */
+function volSalida(){
+  var nom=volNombre();
+  var acc=vol.ep.accion||"";
+  var c='';
+  if(acc){
+    c+='<div class="vol-q" style="font-size:24px">'+(nom?esc(nom)+' va a ':'Vas a ')+esc(acc)+'.</div>'+
+       '<p class="vol-sub">Diez minutos. Después ves.</p>';
+  }else{
+    c+='<div class="vol-q" style="font-size:24px">Salí de acá.</div>'+
+       '<p class="vol-sub">Lo que sigue no está en esta pantalla.</p>';
+  }
+  c+='<div class="vol-sub" style="margin-top:26px;font-size:12.5px">cuánto pesa ahora — opcional</div>'+volScaleHTML();
+  /* la regla, para que te la lleves */
+  var reglas={ pensar:"una línea, repetirla hasta que pierda peso, y agendarla",
+               arrancar:"la parte más chica que cuenta como empezar",
+               escapar:"tu regla, y la acción que no se puede hacer con el teléfono en la mano",
+               nose:"una palabra, y volver al cuerpo" };
+  if(reglas[vol.rama]) c+='<div class="vol-regla">Lo que hiciste hoy fue: <b>'+esc(reglas[vol.rama])+'</b>. '+
+    'Eso lo podés hacer sin abrir esto.</div>';
+  c+='<button class="vol-go" id="volFinal">Cerrar</button>';
+  var v=volShell(c);
+  volBindScale(v,function(n){ vol.ep.sal=n; save(); });
+  v.querySelector("#volFinal").onclick=function(){ volCerrar(false); };
+}
+
+/* ---------- planes si-entonces (se escriben en frío) ---------- */
+function volPlanes(){
+  var r=volR();
+  var c='<div class="vol-q" style="font-size:20px">Tus reglas</div>'+
+    '<p class="vol-sub">Se escriben cuando estás bien, para usarlas cuando no. '+
+    'Formato: si pasa esto, entonces hago esto otro. Terminá en algo físico.</p>'+
+    '<div class="vol-opts" id="volPlanList">';
+  (r.planes||[]).forEach(function(p){
+    c+='<div class="vol-plan" style="cursor:default"><div class="si">Si '+esc(p.si)+'</div>'+
+       '<div class="en">'+esc(p.entonces)+'</div>'+
+       '<button class="vol-ghost" data-del="'+esc(p.id)+'" style="margin-top:10px;min-height:38px;padding:8px">borrar</button></div>';
+  });
+  c+='</div>'+
+    '<textarea class="vol-input" id="volPSi" rows="1" maxlength="70" placeholder="si… (ej: agarro el teléfono sin querer)"></textarea>'+
+    '<textarea class="vol-input" id="volPEn" rows="1" maxlength="70" placeholder="entonces… (ej: lo dejo en la cocina y me lavo la cara)"></textarea>'+
+    '<button class="vol-go" id="volPAdd">Guardar la regla</button>'+
+    '<button class="vol-ghost" id="volPBack">volver</button>';
+  var v=volShell(c);
+  v.querySelectorAll("[data-del]").forEach(function(b){
+    b.onclick=function(){
+      var id=b.getAttribute("data-del");
+      r.planes=r.planes.filter(function(x){ return x.id!==id; }); save(); volPlanes();
+    };
+  });
+  v.querySelector("#volPAdd").onclick=function(){
+    var si=(v.querySelector("#volPSi").value||"").trim(), en=(v.querySelector("#volPEn").value||"").trim();
+    if(!si||!en) return;
+    r.planes.push({ id:uid(), si:si, entonces:en, usos:0 }); save(); volPlanes();
+  };
+  v.querySelector("#volPBack").onclick=function(){ vol.rama?volIr(vol.rama):volCerrar(false); };
+}
+
+/* ---------- salida a ayuda real ----------
+   Sin detección automática, sin clasificar riesgo, sin alarma. Números
+   verificados el 2026-07-31 contra fuentes oficiales y cruzados entre sí.
+   Si esto alguna vez sale de acá, se re-verifican antes de publicar. */
+function volCrisis(){
+  var c='<div class="vol-q" style="font-size:20px">Si esto es más grande que un mal momento</div>'+
+    '<p class="vol-sub">Esta app no sirve para eso, y fingir que sí sería lo peor que podría hacer. '+
+    'Hablar con una persona sí sirve.</p>'+
+    '<div class="vol-regla vol-crisis" style="margin-top:24px">'+
+      '<b>135</b> — CABA y Gran Buenos Aires<br>'+
+      '<b>011 5275 1135</b> — desde todo el país<br>'+
+      '<span style="color:var(--muted-2);font-size:11.5px">Centro de Asistencia al Suicida. Gratuito, 24 horas.</span><br><br>'+
+      '<b>0800 999 0091</b> — línea nacional de salud mental<br>'+
+      '<span style="color:var(--muted-2);font-size:11.5px">Ministerio de Salud. Gratuita, 24 horas, todo el país.</span><br><br>'+
+      '<b>107</b> — SAME, emergencias médicas'+
+    '</div>'+
+    '<button class="vol-ghost" id="volCrisisBack" style="margin-top:22px">volver</button>';
+  var v=volShell(c);
+  v.querySelector("#volCrisisBack").onclick=function(){ volIr("entrada"); };
+}
+
+/* ---------- la pregunta diferida: 60 minutos después ---------- */
+function volResponderPend(ep, val){
+  ep.volvio=val; save(); renderHoy();
 }
 
 /* ======================================================================
